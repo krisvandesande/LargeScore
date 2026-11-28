@@ -54,6 +54,12 @@ body {
 }
 h1, h2, h3 { font-family: var(--serif); line-height: 1.1; margin: 0; font-weight: 500; letter-spacing: -0.01em; }
 h1 { font-size: clamp(2.6rem, 8vw, 4.75rem); }
+/* Headings never break inside a word. A heading holding a word too long for its
+   column (Dutch "Voortekenherinneringen") is marked .long by the build and shrinks to
+   its column instead (cqi: the width of the box around it). */
+h1, h2, h3, dt { overflow-wrap: normal; hyphens: manual; }
+.feature > div:first-child { container-type: inline-size; }
+.feature h2.long { font-size: min(clamp(1.9rem, 5vw, 2.75rem), 8.4cqi); }
 h2 { font-size: clamp(1.9rem, 5vw, 2.75rem); margin-top: 2em; }
 h3 { font-size: 1.6rem; margin-top: 1.5em; }
 p, ul, ol, dl { margin: 0.9em 0 0; }

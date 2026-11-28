@@ -575,6 +575,18 @@ PRIV_NL = """
 <p>Mail naar <a href="mailto:contact@kvds.media">contact@kvds.media</a>.</p>
 """
 
+def mark_long_headings(html):
+    """Adds class "long" to an h2 holding a word of 18 letters or more, so the CSS can
+    shrink it to its column rather than break the word."""
+    import re
+    def mark(m):
+        words = re.sub("<[^>]+>", "", m.group(2)).split()
+        if words and max(len(w) for w in words) >= 18 and "class=" not in m.group(1):
+            return f'<h2{m.group(1)} class="long">{m.group(2)}</h2>'
+        return m.group(0)
+    return re.sub(r"<h2([^>]*)>(.*?)</h2>", mark, html, flags=re.S)
+
+
 PAGES = [
     ("en", "/", "/nl/", "Large Score: sheet music at your own size",
      "Large Score shows only your part of a piece of sheet music, at the size your eyes need, on iPad and Mac. Pages turn with a Bluetooth pedal.", HOME_EN),
@@ -599,5 +611,6 @@ for lang, path, other, title, desc, body in PAGES:
     target = os.path.join(OUT, path.strip("/"), "index.html")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w") as f:
-        f.write(page(lang, path, other, title, desc, body, wide=path in ("/", "/nl/")))
+        html = page(lang, path, other, title, desc, body, wide=path in ("/", "/nl/"))
+        f.write(mark_long_headings(html))
     print("wrote", target)
