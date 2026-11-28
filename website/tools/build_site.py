@@ -203,7 +203,7 @@ HELP_EN = f"""
 <h3>With AirDrop</h3>
 <p>Send the file to the iPad with AirDrop and choose Large Score to open it.</p>
 <h3>From a folder your notation program exports into</h3>
-<p>In Settings, Music Folder, tap Choose Folder and pick the folder your notation program saves its MusicXML into. New and changed files are added whenever Large Score comes to the front. A new version replaces the music of the piece and keeps your notes.</p>
+<p>In Settings, Getting Music, tap Choose Folder and pick the folder your notation program saves its MusicXML into. New and changed files are added whenever Large Score comes to the front. A new version replaces the music of the piece and keeps your notes.</p>
 
 <h2 id="part">Choosing your part</h2>
 <p>When you add a piece, choose the part you play, or several parts to read together. To change it later, open the piece's menu in the Library and choose Change Parts.</p>
@@ -224,7 +224,7 @@ HELP_EN = f"""
 <p>With Half-Page Turns on, a turn shows the top of the next page first, so you can read ahead while you finish the bottom.</p>
 
 <h2 id="go-to">Going to a bar or rehearsal letter</h2>
-<p>When the conductor says "from letter C" or "bar 40", tap Go To in the strip at the foot of the reader and type the bar number or the letter. Bars are numbered as they're printed.</p>
+<p>When the conductor says "from letter C" or "bar 40", tap Go To in the strip at the foot of the reader, then tap the letter, or tap the bar number on the keypad. The bar is marked for a moment. Bars are numbered as they're printed.</p>
 
 <h2 id="programmes">Programmes</h2>
 <p>A programme lists the pieces for a rehearsal or concert, in the order you play them. In Programmes, tap New Programme and add pieces; from the Library, a piece can also be added with Add to Programme.</p>
@@ -259,7 +259,7 @@ HELP_EN = f"""
   <li><strong>Sent from the Converter.</strong> Check that the Mac and the iPad use the same Apple Account and that iCloud Drive is on for both. In the Files app on the iPad, open iCloud Drive, then Large Score: if the piece is there with a cloud symbol, tap it once to download it.</li>
   <li><strong>A PDF on its own.</strong> Large Score reads MusicXML, not PDFs. Convert the PDF with <a href="/converter/">Large Score Converter</a> first.</li>
   <li><strong>A file that won't open.</strong> If Large Score says the file couldn't be opened, check in Files that it has finished downloading, then add it again. If it says the MusicXML is written bar by bar, export it again from your notation program as a standard MusicXML file.</li>
-  <li><strong>A folder that stopped being read.</strong> If the folder was moved or renamed, choose it again in Settings, Music Folder.</li>
+  <li><strong>A folder that stopped being read.</strong> If the folder was moved or renamed, choose it again in Settings, Getting Music.</li>
 </ul>
 
 <h2 id="contact">Contact</h2>
@@ -295,7 +295,7 @@ HELP_NL = f"""
 <h3>Met AirDrop</h3>
 <p>Stuur het bestand met AirDrop naar de iPad en kies Large Score om het te openen.</p>
 <h3>Uit een map waarin je notatieprogramma exporteert</h3>
-<p>Tik in Instellingen, Muziekmap, op Kies map en kies de map waarin je notatieprogramma zijn MusicXML bewaart. Nieuwe en gewijzigde bestanden worden toegevoegd telkens Large Score op de voorgrond komt. Een nieuwe versie vervangt de muziek van het stuk en behoudt je notities.</p>
+<p>Tik in Instellingen, Muziek ontvangen, op Kies map en kies de map waarin je notatieprogramma zijn MusicXML bewaart. Nieuwe en gewijzigde bestanden worden toegevoegd telkens Large Score op de voorgrond komt. Een nieuwe versie vervangt de muziek van het stuk en behoudt je notities.</p>
 
 <h2 id="partij">Je partij kiezen</h2>
 <p>Als je een stuk toevoegt, kies je de partij die je speelt, of meerdere partijen om samen te lezen. Om dat later te veranderen, open je het menu van het stuk in de Bibliotheek en kies je Wijzig partijen.</p>
@@ -316,7 +316,7 @@ HELP_NL = f"""
 <p>Met Halve paginaomslag aan zie je eerst de bovenkant van de volgende pagina, zodat je vooruit kunt lezen terwijl je onderaan verder speelt.</p>
 
 <h2 id="ga-naar">Naar een maat of repetitieletter gaan</h2>
-<p>Zegt de dirigent "vanaf letter C" of "maat 40", tik dan in de strook onderaan de lezer op Ga naar en typ het maatnummer of de letter. De maten zijn genummerd zoals ze gedrukt staan.</p>
+<p>Zegt de dirigent "vanaf letter C" of "maat 40", tik dan in de strook onderaan de lezer op Ga naar, en tik op de letter of tik het maatnummer op het toetsenblok. De maat wordt even gemarkeerd. De maten zijn genummerd zoals ze gedrukt staan.</p>
 
 <h2 id="programmas">Programma's</h2>
 <p>Een programma zet de stukken voor een repetitie of concert op een rij, in de volgorde waarin je ze speelt. Tik in Programma's op Nieuw programma en voeg stukken toe; vanuit de Bibliotheek kan een stuk ook met Voeg toe aan programma.</p>
@@ -351,7 +351,7 @@ HELP_NL = f"""
   <li><strong>Verstuurd vanuit de Converter.</strong> Controleer of de Mac en de iPad hetzelfde Apple Account gebruiken en of iCloud Drive op beide aanstaat. Open op de iPad de app Bestanden, dan iCloud Drive, dan Large Score: staat het stuk er met een wolkje, tik er dan één keer op om het te downloaden.</li>
   <li><strong>Alleen een pdf.</strong> Large Score leest MusicXML, geen pdf's. Zet de pdf eerst om met <a href="/nl/converter/">Large Score Converter</a>.</li>
   <li><strong>Een bestand dat niet opent.</strong> Zegt Large Score dat het bestand niet geopend kon worden, controleer dan in Bestanden of het helemaal gedownload is en voeg het opnieuw toe. Zegt het dat de MusicXML per maat geschreven is, exporteer het dan opnieuw vanuit je notatieprogramma als standaard MusicXML-bestand.</li>
-  <li><strong>Een map die niet meer gelezen wordt.</strong> Is de map verplaatst of hernoemd, kies ze dan opnieuw in Instellingen, Muziekmap.</li>
+  <li><strong>Een map die niet meer gelezen wordt.</strong> Is de map verplaatst of hernoemd, kies ze dan opnieuw in Instellingen, Muziek ontvangen.</li>
 </ul>
 
 <h2 id="contact">Contact</h2>
@@ -375,7 +375,7 @@ CONV_EN = f"""
 <h2>What you need</h2>
 <ul>
   <li>A Mac with macOS 12 Monterey or later, with an Intel processor or Apple silicon.</li>
-  <li>On Apple silicon, Rosetta, because the music reader is built for Intel. If a conversion stops with "Audiveris didn't start", open Terminal, type this and press Return, then try again: <code class="command"><span>softwareupdate</span> <span>--install-rosetta</span></code></li>
+  <li>On Apple silicon, Rosetta, because the music reader is built for Intel. The Converter says so when it's missing, with an Install Rosetta button that opens Apple's instructions. You can also open Terminal, type this and press Return: <code class="command"><span>softwareupdate</span> <span>--install-rosetta</span></code></li>
   <li>iCloud Drive turned on, with the same Apple Account as the iPad.</li>
 </ul>
 
@@ -416,7 +416,7 @@ CONV_NL = f"""
 <h2>Wat je nodig hebt</h2>
 <ul>
   <li>Een Mac met macOS 12 Monterey of later, met een Intel-processor of Apple silicon.</li>
-  <li>Op Apple silicon: Rosetta, omdat het lezen van de muziek voor Intel gemaakt is. Stopt een omzetting met de melding dat Audiveris niet startte, open dan Terminal, typ dit, druk op Return en probeer opnieuw: <code class="command"><span>softwareupdate</span> <span>--install-rosetta</span></code></li>
+  <li>Op Apple silicon: Rosetta, omdat het lezen van de muziek voor Intel gemaakt is. De Converter zegt het als het ontbreekt, met een knop Installeer Rosetta die de uitleg van Apple opent. Je kunt ook Terminal openen, dit typen en op Return drukken: <code class="command"><span>softwareupdate</span> <span>--install-rosetta</span></code></li>
   <li>iCloud Drive aan, met hetzelfde Apple Account als de iPad.</li>
 </ul>
 
