@@ -4,6 +4,7 @@ import Sparkle
 @main
 struct ConverterApp: App {
     @StateObject private var queue = ConversionQueue()
+    @NSApplicationDelegateAdaptor(ConverterAppDelegate.self) private var delegate
     /// Sparkle: checks daily and installs new versions by itself (Info.plist).
     private let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
 
@@ -12,6 +13,7 @@ struct ConverterApp: App {
             ContentView()
                 .environmentObject(queue)
                 .frame(minWidth: 900, minHeight: 600)
+                .onAppear { delegate.start(queue) }
         }
         .commands {
             CommandGroup(replacing: .newItem) {
@@ -20,6 +22,11 @@ struct ConverterApp: App {
             }
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.checkForUpdates(nil) }
+            }
+            CommandGroup(replacing: .help) {
+                Button("Large Score Converter Help") { Support.openHelp() }
+                    .keyboardShortcut("?", modifiers: .command)
+                Button("Send Log…") { Support.sendLog(queue, job: queue.job(queue.selectedID)) }
             }
         }
         Settings {

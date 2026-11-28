@@ -9,6 +9,9 @@ final class Programme {
     var name: String = ""
     var createdAt: Date = Date.now
     var isToday: Bool = false
+    /// Titles of pieces deleted from the library while in this programme, one a
+    /// line, until the programme has said so once.
+    var removedTitles: String = ""
     @Relationship(deleteRule: .cascade, inverse: \ProgrammeEntry.programme)
     var entries: [ProgrammeEntry]? = []
 
@@ -53,6 +56,15 @@ final class Programme {
         }
         for (index, entry) in orderedEntries.enumerated() { entry.order = index }
     }
+
+    /// Remembers that a piece of this programme was deleted from the library.
+    func noteRemoved(_ title: String) {
+        let lines = removedTitles.split(separator: "\n").map(String.init)
+        guard !lines.contains(title) else { return }
+        removedTitles = (lines + [title]).joined(separator: "\n")
+    }
+
+    var removedList: [String] { removedTitles.split(separator: "\n").map(String.init) }
 
     /// Makes this Today's programme, and no other.
     func makeToday(in context: ModelContext) {

@@ -8,23 +8,10 @@ struct ContentView: View {
     @State private var selection: UUID?
     @State private var dropping = false
     @State private var confirmingAll = false
-    @State private var sentMessage: String?
+    @State private var removing: Job?
+    @State private var message: String?
 
-    private enum Group: CaseIterable {
-        case new, toCheck, inLibrary
-    }
-
-    private func jobs(in group: Group) -> [Job] {
-        queue.jobs.filter { job in
-            switch (group, job.state) {
-            case (.toCheck, .ready), (.inLibrary, .sent): true
-            case (.new, .waiting), (.new, .converting), (.new, .failed): true
-            default: false
-            }
-        }
-    }
-
-    private func title(_ group: Group) -> Text {
+    private func title(_ group: JobGroup) -> Text {
         switch group {
         case .new: Text("New")
         case .toCheck: Text("To Check")
@@ -32,53 +19,56 @@ struct ContentView: View {
         }
     }
 
-    private var readyCount: Int { jobs(in: .toCheck).count }
-
     var body: some View {
+        // Worked out once per change of the list, not per redraw.
+        let sections = queue.sections
+        let readyCount = sections.first { $0.group == .toCheck }?.jobs.count ?? 0
         NavigationView {
             List(selection: $selection) {
                 if let problem = queue.problem {
-                    Text(problem)
-                        .font(.headline)
-                        .foregroundColor(.orange)
-                        .padding(.vertical, 4)
+                    ProblemBanner(problem: problem)
                 }
                 // Where each piece is: being converted, waiting to be checked, or sent.
-                ForEach(Group.allCases, id: \.self) { group in
-                    let members = jobs(in: group)
-                    if !members.isEmpty {
-                        Section {
-                            ForEach(members) { job in
-                                JobRow(job: job)
-                                    .tag(job.id)
-                                    .contextMenu {
-                                        if case .failed = job.state {
-                                            Button("Try Again") { queue.retry(job) }
-                                        }
-                                        Button("Remove") {
-                                            if selection == job.id { selection = nil }
-                                            queue.remove(job)
-                                        }
+                ForEach(sections, id: \.group) { section in
+                    Section {
+                        ForEach(section.jobs) { job in
+                            JobRow(job: job)
+                                .tag(job.id)
+                                .contextMenu {
+                                    switch job.state {
+                                    case .failed, .cancelled:
+                                        Button("Try Again") { queue.retry(job) }
+                                    case .converting:
+                                        Button("Stop Converting") { queue.cancel(job) }
+                                    default:
+                                        EmptyView()
                                     }
-                            }
-                        } header: {
-                            HStack {
-                                title(group)
-                                Spacer()
-                                Text(verbatim: "\(members.count)").monospacedDigit()
-                                    // As far in from the right as the title is from the left (14 pt).
-                                    .padding(.trailing, 11)
-                            }
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(title(group))
-                            .accessibilityValue(Text(verbatim: "\(members.count)"))
-                            .accessibilityAddTraits(.isHeader)
+                                    if job.changedSinceSent {
+                                        Button("Send Again") { sendAgain(job) }
+                                    }
+                                    Button("Remove…") { removing = job }
+                                }
                         }
+                    } header: {
+                        HStack {
+                            title(section.group)
+                            Spacer()
+                            Text(verbatim: "\(section.jobs.count)").monospacedDigit()
+                                // As far in from the right as the title is from the left (14 pt).
+                                .padding(.trailing, 11)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(title(section.group))
+                        .accessibilityValue(Text(verbatim: "\(section.jobs.count)"))
+                        .accessibilityAddTraits(.isHeader)
                     }
                 }
             }
             .listStyle(.sidebar)
-            .frame(minWidth: 280)
+            .frame(minWidth: 220)
+            .onDeleteCommand {
+                if let job = queue.job(selection) { removing = job }
+            }
             .toolbar {
                 ToolbarItem {
                     Button { queue.choosePDFs() } label: {
@@ -95,23 +85,47 @@ struct ContentView: View {
 
             detail
         }
+        .onChange(of: selection) { queue.selectedID = $0 }
         .confirmationDialog(Text(readyCount == 1 ? "Add 1 piece to the library?" : "Add \(readyCount) pieces to the library?"),
                             isPresented: $confirmingAll) {
             Button("Add All to Library") {
                 let result = queue.sendAllReady()
-                sentMessage = result.problem ?? (result.sent == 1
-                    ? String(localized: "1 piece is in the library. The iPad shows it within a minute.")
-                    : String(localized: "\(result.sent) pieces are in the library. The iPad shows them within a minute."))
+                message = result.problem ?? (result.sent == 1
+                    ? String(localized: "1 piece is in the library.")
+                    : String(localized: "\(result.sent) pieces are in the library."))
             }
         } message: {
-            Text("They go as they are, named after their PDFs. The iPad marks them to check against the PDF.")
+            if ConversionQueue.sendsToOwnFolder {
+                Text("They go as they are, named after their PDFs. The iPad marks them to check against the PDF.")
+            } else {
+                Text("They go as they are, named after their PDFs. The iPad marks them to check against the PDF. The music goes to the Large Score folder in iCloud Drive. To see it on the iPad, choose that folder in Large Score's Settings.")
+            }
         }
-        .alert(sentMessage ?? "", isPresented: Binding(get: { sentMessage != nil }, set: { if !$0 { sentMessage = nil } })) {
-            Button("OK") { sentMessage = nil }
+        .confirmationDialog(Text("Remove \(removing?.title ?? "")?"),
+                            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            presenting: removing) { job in
+            Button("Remove", role: .destructive) {
+                if selection == job.id { selection = nil }
+                queue.remove(job)
+                removing = nil
+            }
+        } message: { job in
+            Text(job.removalMessage)
         }
-        .onDrop(of: [.fileURL], isTargeted: $dropping) { providers in
-            Task { queue.add(await Self.urls(from: providers)) }
-            return true
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button("OK") { message = nil }
+        }
+        // Files from Finder, and PDFs another app promises (a Mail attachment).
+        .onDrop(of: [.fileURL, .pdf], isTargeted: $dropping) { providers in
+            let taken = Drop.mayHold(providers.map(\.registeredTypeIdentifiers))
+            Task {
+                let found = await Drop.load(providers)
+                if taken { queue.add(found.pdfs) }
+                if let refused = Drop.message(rejected: found.others) {
+                    message = refused
+                }
+            }
+            return taken
         }
         .overlay {
             if dropping {
@@ -123,14 +137,31 @@ struct ContentView: View {
         }
     }
 
+    private func sendAgain(_ job: Job) {
+        message = queue.sendAgain(job) ?? String(localized: "\(job.title) is in the library.")
+    }
+
     @ViewBuilder
     private var detail: some View {
-        if let job = queue.jobs.first(where: { $0.id == selection }) {
-            if job.isConverted, let data = try? Data(contentsOf: queue.music(of: job)) {
-                PieceView(job: job, xml: String(decoding: data, as: UTF8.self))
-                    .id(job.id)
+        if let job = queue.job(selection) {
+            if job.isConverted {
+                if let xml = queue.musicXML(of: job) {
+                    PieceView(job: job, xml: xml)
+                        .id(job.id)
+                        .toolbar {
+                            // A toolbar can't hold an `if` before macOS 13: the item is always there, its button only when needed.
+                            ToolbarItem {
+                                if job.changedSinceSent {
+                                    Button("Send Again") { sendAgain(job) }
+                                        .help("Send the changed music to the library again")
+                                }
+                            }
+                        }
+                } else {
+                    StatePage(job: job, unreadable: true) { removing = $0 }
+                }
             } else {
-                Placeholder(text: placeholderText(job))
+                StatePage(job: job) { removing = $0 }
             }
         } else if queue.jobs.isEmpty {
             VStack(spacing: 20) {
@@ -149,28 +180,12 @@ struct ContentView: View {
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            Placeholder(text: String(localized: "Choose a piece on the left."))
+            Text("Choose a piece on the left.")
+                .font(.body)
+                .foregroundColor(.secondary)
+                .padding(40)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-    }
-
-    private func placeholderText(_ job: Job) -> String {
-        switch job.state {
-        case .waiting: String(localized: "Waiting for the piece before it.")
-        case .converting: String(localized: "Converting. A long piece can take several minutes.")
-        case .failed(let reason): reason
-        case .ready, .sent: String(localized: "The music couldn't be read.")
-        }
-    }
-
-    private static func urls(from providers: [NSItemProvider]) async -> [URL] {
-        var urls: [URL] = []
-        for provider in providers {
-            let url: URL? = await withCheckedContinuation { done in
-                _ = provider.loadObject(ofClass: URL.self) { url, _ in done.resume(returning: url) }
-            }
-            if let url { urls.append(url) }
-        }
-        return urls
     }
 }
 
@@ -200,20 +215,9 @@ private struct JobRow: View {
         case .waiting: String(localized: "Waiting")
         case .converting: String(localized: "Converting")
         case .failed: String(localized: "Not converted")
-        case .ready, .sent: nil
+        case .cancelled: String(localized: "Stopped")
+        case .sent: job.changedSinceSent ? String(localized: "Changed since sent") : nil
+        case .ready: nil
         }
-    }
-}
-
-private struct Placeholder: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.body)
-            .foregroundColor(.secondary)
-            .multilineTextAlignment(.center)
-            .padding(40)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

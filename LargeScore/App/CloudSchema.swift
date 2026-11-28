@@ -10,7 +10,7 @@ import SwiftData
 nonisolated enum CloudSchema {
     static let container = "iCloud.com.kvds.LargeScore"
     /// Raised whenever the model gains fields, so the new ones reach CloudKit too.
-    private static let doneKey = "cloudSchemaInitialized-2"
+    private static let doneKey = "cloudSchemaInitialized-3"
 
     /// Off the main thread: CloudKit's setup needs the main thread while the app
     /// launches, and waiting for it there stalled for 30 s and failed.

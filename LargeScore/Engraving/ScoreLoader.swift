@@ -74,11 +74,19 @@ nonisolated struct LaidOutPiece: Sendable {
     /// The number, as the score numbers it, of every bar in each page's `measures`. In
     /// playing order a repeated bar comes again with its own number.
     var pageBars: [[Int]]
+    /// Each bar's count (as in `pageBars`), by its written id.
+    var counts: [String: Int] = [:]
+    /// Each bar's number as printed (a pickup bar is 0, every bar of a multi-bar rest
+    /// counts: `MusicXMLEdit.barNumbers`), by its written id.
+    var printed: [String: Int] = [:]
+    /// Rehearsal marks, repeat starts, segno and coda, for Go To.
+    var landmarks: [Landmark] = []
 
-    init(request: LayoutRequest, pages: [SVGScene], pageBars: [[Int]]) {
+    init(request: LayoutRequest, pages: [SVGScene], pageBars: [[Int]], counts: [String: Int] = [:]) {
         self.request = request
         self.pages = pages
         self.pageBars = pageBars
+        self.counts = counts
         var previous = 0
         firstBars = pageBars.map { bars in
             let first = bars.first ?? previous + 1
@@ -98,6 +106,54 @@ nonisolated struct LaidOutPiece: Sendable {
 
     func bars(onPage index: Int) -> ClosedRange<Int>? {
         guard pageBars.indices.contains(index), let low = pageBars[index].min(), let high = pageBars[index].max() else { return nil }
+        return low...high
+    }
+
+    /// The bars on a page as printed in the music, lowest to highest; by count where
+    /// the music has no ids.
+    func printedBars(onPage index: Int) -> ClosedRange<Int>? {
+        guard pages.indices.contains(index), pageBars.indices.contains(index) else { return nil }
+        let ids = pages[index].measureIDs
+        let numbers = pageBars[index].enumerated().map { i, count in
+            (i < ids.count ? ids[i] : nil).flatMap { printed[ScoreLoader.writtenID($0)] } ?? count
+        }
+        guard let low = numbers.min(), let high = numbers.max() else { return nil }
+        return low...high
+    }
+
+    /// The first bar drawn on a page, by the id Verovio drew it with ("-rend2" kept, so
+    /// a bar played twice is told apart).
+    func firstDrawnID(onPage index: Int) -> String? {
+        guard pages.indices.contains(index) else { return nil }
+        let page = pages[index]
+        return zip(page.measures, page.measureIDs).first { !$0.0.isNull && $0.1 != nil }?.1 ?? nil
+    }
+
+    /// The first page that draws this bar: a drawn id ("ls-m5-rend2") exactly, a written
+    /// one ("ls-m5") wherever it first comes.
+    func page(holding id: String) -> Int? {
+        if let exact = pages.firstIndex(where: { $0.measureIDs.contains(id) }) { return exact }
+        let written = ScoreLoader.writtenID(id)
+        return pages.firstIndex { $0.measureIDs.contains { $0.map(ScoreLoader.writtenID) == written } }
+    }
+
+    /// The written id of each bar by its count, for tying older notes to their bar.
+    var idsByCount: [Int: String] {
+        var result: [Int: String] = [:]
+        for (id, count) in counts where !id.hasPrefix("#") { result[count] = id }
+        return result
+    }
+
+    var knownIDs: Set<String> { Set(counts.keys.filter { !$0.hasPrefix("#") }) }
+
+    /// The written id of the bar printed with this number: the first, if several are.
+    func barID(printed number: Int) -> String? {
+        printed.filter { $0.value == number }.keys.min { (counts[$0] ?? .max) < (counts[$1] ?? .max) }
+    }
+
+    /// The bar numbers the music prints, lowest and highest.
+    var printedRange: ClosedRange<Int>? {
+        guard let low = printed.values.min(), let high = printed.values.max() else { return nil }
         return low...high
     }
 }
@@ -153,6 +209,7 @@ final class ScoreLoader {
 
     private func engrave(_ piece: Piece, request: LayoutRequest) async throws -> LaidOutPiece {
         let xml = try await Self.prepare(piece, keyReminders: request.keyReminders)
+        let (printed, landmarks) = await Self.study(xml)
         var request = request
         request.transpose = piece.transposition?.interval
         try Task.checkCancellation()
@@ -168,7 +225,17 @@ final class ScoreLoader {
             laidOut = roomier
         }
         try Task.checkCancellation()
+        laidOut.printed = printed
+        laidOut.landmarks = landmarks
         return laidOut
+    }
+
+    /// The printed bar numbers and the places Go To offers, read once per layout, off
+    /// the main thread.
+    @concurrent
+    nonisolated private static func study(_ xml: String) async -> ([String: Int], [Landmark]) {
+        let printed = MusicXMLEdit(xml: xml).barNumbers()
+        return (printed, Landmark.find(in: xml, printed: printed))
     }
 
     /// Splitting out one part reads the whole file: kept off the main thread.
@@ -193,13 +260,13 @@ final class ScoreLoader {
             }
             guard !screens.isEmpty else { throw EngravingError.empty }
             return LaidOutPiece(request: score.request, pages: screens.map(\.scene),
-                                pageBars: screens.map { Self.numbered($0.scene.measureIDs, numbers) })
+                                pageBars: screens.map { Self.numbered($0.scene.measureIDs, numbers) }, counts: numbers)
         }
         if score.request.centred {
             pages = pages.enumerated().map { index, page in Self.centred(page, last: index == pages.count - 1) }
         }
         let numbers = Self.barNumbers(pages.flatMap(\.measureIDs))
-        return LaidOutPiece(request: score.request, pages: pages, pageBars: pages.map { Self.numbered($0.measureIDs, numbers) })
+        return LaidOutPiece(request: score.request, pages: pages, pageBars: pages.map { Self.numbered($0.measureIDs, numbers) }, counts: numbers)
     }
 
     /// Bar numbers by id, counted from 1 in the order bars first appear. Verovio draws a

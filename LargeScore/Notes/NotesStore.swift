@@ -3,10 +3,13 @@ import SwiftData
 import UIKit
 
 /// The notes of the piece in the reader: read once into values, written straight
-/// to the store, with an undo for this visit.
+/// to the store, with an undo that lasts until the reader closes (page turns keep it).
 @Observable
 final class NotesStore {
-    private(set) var marks: [Mark] = []
+    private(set) var marks: [Mark] = [] { didSet { version &+= 1 } }
+    /// Goes up with every change to `marks`, so the reader works out a page's notes
+    /// again only when they change.
+    private(set) var version = 0
     private let stored: Score?
     /// The piece while it still exists: deleted on another device while open, reading
     /// it would stop the app.
@@ -30,6 +33,9 @@ final class NotesStore {
         }
         marks = stored?.annotations?.map(\.mark) ?? []
     }
+
+    /// The piece in the library, while it exists.
+    var libraryScore: Score? { score }
 
     /// Only pieces in the library take notes; the bundled sample doesn't.
     var canAnnotate: Bool { score != nil }
@@ -56,8 +62,40 @@ final class NotesStore {
         save()
     }
 
-    /// Undo covers the page in view: after a turn it would take away notes out of sight.
-    func forgetUndo() { changes.removeAll() }
+    /// Ties notes made before bars had ids to their bar's id, once, by their count in
+    /// the music as it is now, and saves. Returns how many notes are on bars no longer
+    /// in the music: they are kept, in case the bars come back.
+    @discardableResult
+    func tieToBars(idsByCount: [Int: String], known: Set<String>) -> Int {
+        guard let score, !known.isEmpty else { return 0 }
+        var changed = false
+        for annotation in score.annotations ?? [] where annotation.barID == nil {
+            if let id = idsByCount[annotation.bar] {
+                annotation.barID = id
+                changed = true
+            }
+        }
+        if changed {
+            marks = Self.tied(marks, idsByCount: idsByCount)
+            save()
+        }
+        return Self.gone(marks, known: known)
+    }
+
+    /// The same, on values: a note without a bar id gets the id of the bar at its count.
+    static func tied(_ marks: [Mark], idsByCount: [Int: String]) -> [Mark] {
+        marks.map { mark in
+            guard mark.barID == nil, let id = idsByCount[mark.bar] else { return mark }
+            var tied = mark
+            tied.barID = id
+            return tied
+        }
+    }
+
+    /// Notes whose bar id isn't in the music.
+    static func gone(_ marks: [Mark], known: Set<String>) -> Int {
+        marks.filter { $0.barID.map { !known.contains($0) } ?? false }.count
+    }
 
     func undo() {
         guard let last = changes.popLast() else { return }
@@ -108,6 +146,7 @@ enum NotesTool: Hashable {
             case .watch: "Watch"
             case .circle: "Circle Bar"
             case .highlight: "Highlight Bar"
+            case .wrongNote: "Wrong Note"
             case .ink: "Pen"
             }
         }
@@ -127,11 +166,11 @@ enum NotesTool: Hashable {
 
     static let all: [NotesTool] = [.pen, .eraser, .mark(.breath), .mark(.fermata),
                                    .mark(.finger1), .mark(.finger2), .mark(.finger3), .mark(.finger4), .mark(.finger5),
-                                   .mark(.watch), .mark(.circle), .mark(.highlight)]
+                                   .mark(.watch), .mark(.wrongNote), .mark(.circle), .mark(.highlight)]
 }
 
-/// The strip while writing notes: the tools, then undo, the written note, the page
-/// buttons and Done. Wraps onto more rows when the words are large.
+/// The strip while writing notes: "Writing Notes" and Done, the tools, then undo, the
+/// written note and the page buttons. Wraps onto more rows when the words are large.
 struct NotesPalette: View {
     @Binding var tool: NotesTool
     let canUndo: Bool
@@ -144,6 +183,18 @@ struct NotesPalette: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // Clearly in notes mode: a tap on the music writes here rather than turning.
+            HStack(spacing: 16) {
+                Text("Writing Notes")
+                    .font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button("Done", action: done)
+                    .buttonStyle(.largeProminent)
+                    .accessibilityShowsLargeContentViewer()
+                    .accessibilityLabel("Done Writing Notes")
+                    .accessibilityInputLabels([Text("Done"), Text("Done Writing Notes")])
+            }
             FlowLayout(spacing: 10, lineSpacing: 10) {
                 ForEach(NotesTool.all, id: \.self) { item in
                     let selected = tool == item
@@ -179,9 +230,6 @@ struct NotesPalette: View {
                         .monospacedDigit()
                         .frame(minHeight: 64)
                 }
-                Button("Done", action: done)
-                    .buttonStyle(.largeProminent)
-                    .accessibilityShowsLargeContentViewer()
             }
         }
         .air(.horizontal, 24)
@@ -201,6 +249,11 @@ struct WrittenNoteSheet: View {
     @State private var text = ""
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
+
+    private func save() {
+        let kept = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if kept != store.note { store.note = kept }
+    }
 
     var body: some View {
         NavigationStack {
@@ -224,7 +277,7 @@ struct WrittenNoteSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        store.note = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        save()
                         dismiss()
                     }
                     .fontWeight(.semibold)
@@ -232,6 +285,8 @@ struct WrittenNoteSheet: View {
             }
         }
         .onAppear { text = store.note }
+        // Swiped down, the words are kept as written, the same as Done.
+        .onDisappear(perform: save)
         .task {
             // Ready to type at once, once the sheet has finished coming up.
             try? await Task.sleep(for: .milliseconds(400))

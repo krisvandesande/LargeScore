@@ -57,12 +57,32 @@
         }
       }
     },
+    "%@ couldn't be converted.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kon niet worden omgezet."
+          }
+        }
+      }
+    },
     "%@ flat": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ mol"
+          }
+        }
+      }
+    },
+    "%@ has no music beside it. Convert it with Large Score Converter on the Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naast %@ staat geen muziek. Zet hem om met Large Score Converter op de Mac."
           }
         }
       }
@@ -77,22 +97,22 @@
         }
       }
     },
-    "%@ is in the Large Score folder in iCloud Drive. Choose that folder in Large Score's Settings, Music Folder, to add it.": {
+    "%@ is in the library.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ staat in de map Large Score in iCloud Drive. Kies die map in Large Score bij Instellingen, Muziekmap, om het toe te voegen."
+            "value": "%@ staat in de bibliotheek."
           }
         }
       }
     },
-    "%@ is in the library. The iPad shows it within a minute.": {
+    "%@ is ready to check.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ staat in de bibliotheek. De iPad toont het binnen een minuut."
+            "value": "%@ is klaar om na te kijken."
           }
         }
       }
@@ -117,6 +137,36 @@
         }
       }
     },
+    "%@ was added from PDF In.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is toegevoegd uit PDF In."
+          }
+        }
+      }
+    },
+    "%@ was added.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is toegevoegd."
+          }
+        }
+      }
+    },
+    "%@ was removed from the library": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is uit de bibliotheek verwijderd"
+          }
+        }
+      }
+    },
     "%@, %@%@%@": {
       "localizations": {
         "en": {
@@ -133,6 +183,16 @@
         }
       }
     },
+    "%@, %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        }
+      }
+    },
     "%@, bass clef (trombone, euphonium, tuba)": {
       "localizations": {
         "nl": {
@@ -143,8 +203,28 @@
         }
       }
     },
+    "%@, marked Wrong Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, gemarkeerd als foute noot"
+          }
+        }
+      }
+    },
     "%@/%@": {
       "shouldTranslate": false
+    },
+    "%@: %lld pieces are ready to check.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld stukken zijn klaar om na te kijken."
+          }
+        }
+      }
     },
     "%lld": {
       "localizations": {
@@ -162,6 +242,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld mollen"
+          }
+        }
+      }
+    },
+    "%lld notes were on bars that are gone.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld notities stonden op maten die er niet meer zijn."
           }
         }
       }
@@ -202,12 +292,22 @@
         }
       }
     },
-    "%lld pieces are in the library. The iPad shows them within a minute.": {
+    "%lld PDFs were added from PDF In.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld stukken staan in de bibliotheek. De iPad toont ze binnen een minuut."
+            "value": "%lld PDF's zijn toegevoegd uit PDF In."
+          }
+        }
+      }
+    },
+    "%lld pieces are in the library.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stukken staan in de bibliotheek."
           }
         }
       }
@@ -300,12 +400,22 @@
         }
       }
     },
-    "1 piece is in the library. The iPad shows it within a minute.": {
+    "1 note was on a bar that is gone.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 stuk staat in de bibliotheek. De iPad toont het binnen een minuut."
+            "value": "1 notitie stond op een maat die er niet meer is."
+          }
+        }
+      }
+    },
+    "1 piece is in the library.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 stuk staat in de bibliotheek."
           }
         }
       }
@@ -370,6 +480,50 @@
         }
       }
     },
+    "^[%lld bar](inflect: true) to fix": {
+      "localizations": {
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld maat te verbeteren"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld maten te verbeteren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "^[%lld file](inflect: true) waiting for you to choose a part.": {
+      "localizations": {
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bestand wacht tot je een partij kiest."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld bestanden wachten tot je een partij kiest."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A half-page turn shows the top of the next page first, so you can read ahead while you finish the bottom.": {
       "localizations": {
         "nl": {
@@ -400,12 +554,72 @@
         }
       }
     },
+    "A removed bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een verwijderde maat"
+          }
+        }
+      }
+    },
+    "A Step Higher": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een trap hoger"
+          }
+        }
+      }
+    },
+    "A step higher (↑ in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een trap hoger (↑ in de muziek)"
+          }
+        }
+      }
+    },
+    "A Step Lower": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een trap lager"
+          }
+        }
+      }
+    },
+    "A step lower (↓ in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een trap lager (↓ in de muziek)"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Over"
+          }
+        }
+      }
+    },
+    "Actual Size": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewone grootte"
           }
         }
       }
@@ -450,6 +664,26 @@
         }
       }
     },
+    "Add a note after this one": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg een noot toe na deze"
+          }
+        }
+      }
+    },
+    "Add After": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe na"
+          }
+        }
+      }
+    },
     "Add All to Library": {
       "localizations": {
         "nl": {
@@ -466,16 +700,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voeg muziek toe"
-          }
-        }
-      }
-    },
-    "Add MusicXML files from Files, iCloud Drive or Google Drive, or send them to this iPad with AirDrop.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voeg MusicXML-bestanden toe uit Bestanden, iCloud Drive of Google Drive, of stuur ze met AirDrop naar deze iPad."
           }
         }
       }
@@ -520,6 +744,16 @@
         }
       }
     },
+    "Add PDFs from the PDF In folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg PDF's toe uit de map PDF In"
+          }
+        }
+      }
+    },
     "Add PDFs to convert (⌘O)": {
       "localizations": {
         "nl": {
@@ -560,6 +794,16 @@
         }
       }
     },
+    "Add the music again from the Library, or export it again from the program it was written in.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg de muziek opnieuw toe vanuit de bibliotheek, of exporteer ze opnieuw uit het programma waarin ze geschreven is."
+          }
+        }
+      }
+    },
     "Add to Programme": {
       "localizations": {
         "nl": {
@@ -580,12 +824,32 @@
         }
       }
     },
+    "Added Last": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst toegevoegd"
+          }
+        }
+      }
+    },
     "Added: %@": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Toegevoegd: %@"
+          }
+        }
+      }
+    },
+    "All checked": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles nagekeken"
           }
         }
       }
@@ -690,36 +954,6 @@
         }
       }
     },
-    "Audiveris couldn't read any music in this PDF.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audiveris kon geen muziek lezen in deze PDF."
-          }
-        }
-      }
-    },
-    "Audiveris didn't start.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audiveris startte niet."
-          }
-        }
-      }
-    },
-    "Audiveris is missing, so PDFs can't be converted. Download Large Score Converter again.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audiveris ontbreekt, dus PDF's kunnen niet worden omgezet. Download Large Score Converter opnieuw."
-          }
-        }
-      }
-    },
     "Back": {
       "localizations": {
         "nl": {
@@ -736,6 +970,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terug naar %@"
+          }
+        }
+      }
+    },
+    "Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maat"
           }
         }
       }
@@ -770,6 +1014,36 @@
         }
       }
     },
+    "Bar %lld, %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maat %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "Bar %lld, page %lld of %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maat %1$lld, pagina %2$lld van %3$lld"
+          }
+        }
+      }
+    },
+    "Bar Number": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maatnummer"
+          }
+        }
+      }
+    },
     "Baritone": {
       "localizations": {
         "nl": {
@@ -800,6 +1074,16 @@
         }
       }
     },
+    "Bars %lld to %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maten %lld tot %lld"
+          }
+        }
+      }
+    },
     "Bars of Rest": {
       "localizations": {
         "nl": {
@@ -820,12 +1104,32 @@
         }
       }
     },
+    "Bass clef parts are most often for instruments in %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partijen in fasleutel zijn meestal voor instrumenten in %@."
+          }
+        }
+      }
+    },
     "Bassoon": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Fagot"
+          }
+        }
+      }
+    },
+    "Battery %@. Charge before playing.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterij %@. Laad op voor je speelt."
           }
         }
       }
@@ -930,6 +1234,26 @@
         }
       }
     },
+    "Changed since sent": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewijzigd sinds verstuurd"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig…"
+          }
+        }
+      }
+    },
     "Check against the PDF": {
       "localizations": {
         "nl": {
@@ -960,12 +1284,42 @@
         }
       }
     },
+    "Choose a folder your notation program saves into. New and changed music there is added whenever Large Score comes to the front, and a new version replaces the music of the piece and keeps your notes.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een map waarin je notatieprogramma bewaart. Nieuwe en gewijzigde muziek daarin wordt toegevoegd zodra Large Score op de voorgrond komt, en een nieuwe versie vervangt de muziek van het stuk en houdt je notities."
+          }
+        }
+      }
+    },
+    "Choose Again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies opnieuw"
+          }
+        }
+      }
+    },
     "Choose Another Folder": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Kies een andere map"
+          }
+        }
+      }
+    },
+    "Choose Files": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies bestanden"
           }
         }
       }
@@ -1010,6 +1364,26 @@
         }
       }
     },
+    "Choose Part": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies partij"
+          }
+        }
+      }
+    },
+    "Choose Parts": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies partijen"
+          }
+        }
+      }
+    },
     "Choose the PDFs to convert.": {
       "localizations": {
         "nl": {
@@ -1050,6 +1424,16 @@
         }
       }
     },
+    "Chosen for your %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekozen voor je %@"
+          }
+        }
+      }
+    },
     "Circle Bar": {
       "localizations": {
         "nl": {
@@ -1066,6 +1450,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Klarinet"
+          }
+        }
+      }
+    },
+    "Clear Flag": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis markering"
+          }
+        }
+      }
+    },
+    "Clear Flag, %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis markering, %@"
+          }
+        }
+      }
+    },
+    "Clear Search": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis zoekopdracht"
           }
         }
       }
@@ -1090,22 +1504,32 @@
         }
       }
     },
-    "Click a note or a bar to fix it. Drag a note up or down to change its pitch.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klik op een noot of een maat om ze te verbeteren. Sleep een noot omhoog of omlaag om de toonhoogte te veranderen."
-          }
-        }
-      }
-    },
     "Close": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Sluit"
+          }
+        }
+      }
+    },
+    "Coda": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coda"
+          }
+        }
+      }
+    },
+    "Coda, bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coda, maat %lld"
           }
         }
       }
@@ -1120,12 +1544,12 @@
         }
       }
     },
-    "Color Mode": {
+    "Colour": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kleurmodus"
+            "value": "Kleur"
           }
         }
       }
@@ -1160,12 +1584,62 @@
         }
       }
     },
+    "Continued from bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verder vanaf maat %lld"
+          }
+        }
+      }
+    },
+    "Convert Again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw omzetten"
+          }
+        }
+      }
+    },
     "Converting": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Wordt omgezet"
+          }
+        }
+      }
+    },
+    "Converting needs Rosetta, which isn't installed on this Mac. Install Rosetta, then come back to this window.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omzetten heeft Rosetta nodig, en dat is niet geïnstalleerd op deze Mac. Installeer Rosetta en kom dan terug naar dit venster."
+          }
+        }
+      }
+    },
+    "Converting stops, and the PDF is removed from this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het omzetten stopt en de PDF wordt van deze Mac verwijderd."
+          }
+        }
+      }
+    },
+    "Converting was stopped.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het omzetten is gestopt."
           }
         }
       }
@@ -1230,6 +1704,16 @@
         }
       }
     },
+    "Delete Digit": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis cijfer"
+          }
+        }
+      }
+    },
     "Delete Note": {
       "localizations": {
         "nl": {
@@ -1268,6 +1752,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Delete this note (⌫ in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder deze noot (⌫ in de muziek)"
           }
         }
       }
@@ -1322,12 +1816,32 @@
         }
       }
     },
+    "Document": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Gereed"
+          }
+        }
+      }
+    },
+    "Done Writing Notes": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notities gereed"
           }
         }
       }
@@ -1368,6 +1882,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een %@ lager"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
           }
         }
       }
@@ -1472,6 +1996,16 @@
         }
       }
     },
+    "End of %@. End of the programme": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einde van %@. Einde van het programma"
+          }
+        }
+      }
+    },
     "End of %@. Next: %@": {
       "localizations": {
         "nl": {
@@ -1572,12 +2106,62 @@
         }
       }
     },
+    "Fit the PDF to the width of the pane (⌘0)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon de PDF over de hele breedte (⌘0)"
+          }
+        }
+      }
+    },
+    "Fit Width": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volle breedte"
+          }
+        }
+      }
+    },
     "Fix Notes": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Verbeter noten"
+          }
+        }
+      }
+    },
+    "Fixes saved. The flag on the fixed bar is cleared.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbeteringen bewaard. De markering op de verbeterde maat is gewist."
+          }
+        }
+      }
+    },
+    "Fixes saved. The flags on the fixed bars are cleared.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbeteringen bewaard. De markeringen op de verbeterde maten zijn gewist."
+          }
+        }
+      }
+    },
+    "Flag cleared": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markering gewist"
           }
         }
       }
@@ -1602,6 +2186,16 @@
         }
       }
     },
+    "Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        }
+      }
+    },
     "For Another Instrument": {
       "localizations": {
         "nl": {
@@ -1612,12 +2206,52 @@
         }
       }
     },
-    "For example the rehearsal or concert it's for.": {
+    "Found": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bijvoorbeeld de repetitie of het concert waarvoor het is."
+            "value": "Gevonden"
+          }
+        }
+      }
+    },
+    "From a Mac": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van een Mac"
+          }
+        }
+      }
+    },
+    "From Files or AirDrop": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit Bestanden of met AirDrop"
+          }
+        }
+      }
+    },
+    "From the Start": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vanaf het begin"
+          }
+        }
+      }
+    },
+    "Getting Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek ontvangen"
           }
         }
       }
@@ -1628,6 +2262,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "GNU Lesser General Public License 3.0. Large Score gebruikt Verovio ongewijzigd; met de broncode daarvan en die van Large Score kun je de app met een andere versie bouwen."
+          }
+        }
+      }
+    },
+    "Go To": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar"
+          }
+        }
+      }
+    },
+    "Go to Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar maat"
+          }
+        }
+      }
+    },
+    "Go to Bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar maat %lld"
           }
         }
       }
@@ -1652,6 +2316,26 @@
         }
       }
     },
+    "Half-page turns show the top of the next page first. The first bar is tinted for a moment after each turn.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij een halve paginaomslag zie je eerst de bovenkant van de volgende pagina. De eerste maat licht na elke omslag even op."
+          }
+        }
+      }
+    },
+    "Help": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
     "Hidden": {
       "localizations": {
         "nl": {
@@ -1668,6 +2352,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verberg details"
+          }
+        }
+      }
+    },
+    "Hide Inspector": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg inspector"
+          }
+        }
+      }
+    },
+    "Hide the fixes and details (⌥⌘I)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg de verbeteringen en gegevens (⌥⌘I)"
           }
         }
       }
@@ -1702,6 +2406,66 @@
         }
       }
     },
+    "iCloud": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud Drive": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive"
+          }
+        }
+      }
+    },
+    "iCloud is off, so this library is only on this iPad. Turn on iCloud in Settings to see it on your other devices.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud staat uit, dus deze bibliotheek staat alleen op deze iPad. Zet iCloud aan in Instellingen om hem op je andere apparaten te zien."
+          }
+        }
+      }
+    },
+    "iCloud is off, so this library is only on this Mac. Turn on iCloud in System Settings to see it on your other devices.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud staat uit, dus deze bibliotheek staat alleen op deze Mac. Zet iCloud aan in Systeeminstellingen om hem op je andere apparaten te zien."
+          }
+        }
+      }
+    },
+    "If it's a scan, scan it again with the page straight, at 300 dpi or more. A photo of a page seldom works.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is het een scan, scan het dan opnieuw met de pagina recht, op 300 dpi of meer. Een foto van een pagina werkt zelden."
+          }
+        }
+      }
+    },
+    "Import from iPhone or iPad": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeer van iPhone of iPad"
+          }
+        }
+      }
+    },
     "In %@": {
       "localizations": {
         "nl": {
@@ -1732,6 +2496,16 @@
         }
       }
     },
+    "Install Rosetta": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installeer Rosetta"
+          }
+        }
+      }
+    },
     "Instrument": {
       "localizations": {
         "nl": {
@@ -1748,6 +2522,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instrumenten"
+          }
+        }
+      }
+    },
+    "It also leaves %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het verdwijnt ook uit %@."
+          }
+        }
+      }
+    },
+    "It opens here by itself when it arrives.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ze opent hier vanzelf zodra ze binnen is."
+          }
+        }
+      }
+    },
+    "Its flags are cleared.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De markeringen worden gewist."
           }
         }
       }
@@ -1802,16 +2606,6 @@
         }
       }
     },
-    "Key Signature": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voortekening"
-          }
-        }
-      }
-    },
     "Key: %@": {
       "localizations": {
         "nl": {
@@ -1832,6 +2626,16 @@
         }
       }
     },
+    "Large print": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grote druk"
+          }
+        }
+      }
+    },
     "Large Score": {
       "localizations": {
         "nl": {
@@ -1842,12 +2646,102 @@
         }
       }
     },
-    "Large Score's engraving": {
+    "Large Score can't read this file. In your notation program, choose Export, then MusicXML, and add that file.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De zetting van Large Score"
+            "value": "Large Score kan dit bestand niet lezen. Kies in je notatieprogramma Exporteer en dan MusicXML, en voeg dat bestand toe."
+          }
+        }
+      }
+    },
+    "Large Score Converter Help": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help bij Large Score Converter"
+          }
+        }
+      }
+    },
+    "Large Score Converter log": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logboek van Large Score Converter"
+          }
+        }
+      }
+    },
+    "Large Score Converter on a Mac puts music in the Large Score folder in iCloud Drive, and it is added here by itself.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large Score Converter op een Mac zet muziek in de map Large Score in iCloud Drive, en die wordt hier vanzelf toegevoegd."
+          }
+        }
+      }
+    },
+    "Large Score Converter turns PDFs into music and puts it in the Large Score folder in iCloud Drive. It appears here by itself.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large Score Converter zet pdf's om in muziek en zet die in de map Large Score in iCloud Drive. Ze verschijnt hier vanzelf."
+          }
+        }
+      }
+    },
+    "Large Score Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map Large Score"
+          }
+        }
+      }
+    },
+    "Large Score picks your part from each piece.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large Score kiest je partij uit elk stuk."
+          }
+        }
+      }
+    },
+    "Large Score shows this part first; other parts of the same piece go under Other Parts.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large Score toont deze partij eerst; andere partijen van hetzelfde stuk staan onder Andere partijen."
+          }
+        }
+      }
+    },
+    "Last Arrival": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst aangekomen"
+          }
+        }
+      }
+    },
+    "Laying out the music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek wordt opgemaakt"
           }
         }
       }
@@ -1862,12 +2756,32 @@
         }
       }
     },
+    "Left and right arrows choose a note, with Option a bar. Up and down arrows change its pitch.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pijl links en rechts kiezen een noot, met Option een maat. Pijl omhoog en omlaag veranderen de toonhoogte."
+          }
+        }
+      }
+    },
     "Length": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Duur"
+          }
+        }
+      }
+    },
+    "Letter %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letter %@"
           }
         }
       }
@@ -1932,6 +2846,16 @@
         }
       }
     },
+    "Looking…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken…"
+          }
+        }
+      }
+    },
     "Looks Right": {
       "localizations": {
         "nl": {
@@ -1948,6 +2872,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lager"
+          }
+        }
+      }
+    },
+    "Make a mail with the log and this PDF, to ask for help": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak een e-mail met het logboek en deze PDF, om hulp te vragen"
+          }
+        }
+      }
+    },
+    "Make the music larger (⌘+ in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak de muziek groter (⌘+ in de muziek)"
+          }
+        }
+      }
+    },
+    "Make the music smaller (⌘− in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak de muziek kleiner (⌘− in de muziek)"
           }
         }
       }
@@ -2062,12 +3016,42 @@
         }
       }
     },
-    "Music Folder": {
+    "Music arrived in the folder %@ that can't be added.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muziekmap"
+            "value": "Er is muziek in de map %@ aangekomen die niet kan worden toegevoegd."
+          }
+        }
+      }
+    },
+    "Music arrived in the Large Score folder that can't be added.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is muziek in de map Large Score aangekomen die niet kan worden toegevoegd."
+          }
+        }
+      }
+    },
+    "Music saved from a notation program can be added from Files, or sent here with AirDrop.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek die je uit een notatieprogramma bewaart, kun je toevoegen vanuit Bestanden, of hierheen sturen met AirDrop."
+          }
+        }
+      }
+    },
+    "Music sent from Large Score Converter on a Mac appears here by itself. You can also add files from Files, or send them here with AirDrop.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek die Large Score Converter op een Mac verstuurt, verschijnt hier vanzelf. Je kunt ook bestanden toevoegen vanuit Bestanden, of ze hierheen sturen met AirDrop."
           }
         }
       }
@@ -2078,16 +3062,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muziekgrootte"
-          }
-        }
-      }
-    },
-    "Music in the Large Score folder in iCloud Drive is added by itself. A folder chosen here is read too: new and changed MusicXML files are added whenever Large Score comes to the front. A new version replaces the music of the piece and keeps your notes.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muziek in de map Large Score in iCloud Drive wordt vanzelf toegevoegd. Een map die je hier kiest wordt ook gelezen: nieuwe en gewijzigde MusicXML-bestanden worden toegevoegd telkens Large Score op de voorgrond komt. Een nieuwe versie vervangt de muziek van het stuk en behoudt je notities."
           }
         }
       }
@@ -2152,6 +3126,16 @@
         }
       }
     },
+    "Needs Attention": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraagt aandacht"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "nl": {
@@ -2172,6 +3156,26 @@
         }
       }
     },
+    "New music arrived in the folder %@. Choose the part you play.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nieuwe muziek in de map %@ aangekomen. Kies de partij die je speelt."
+          }
+        }
+      }
+    },
+    "New music arrived in the Large Score folder. Choose the part you play.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nieuwe muziek in de map Large Score aangekomen. Kies de partij die je speelt."
+          }
+        }
+      }
+    },
     "New Programme": {
       "localizations": {
         "nl": {
@@ -2188,6 +3192,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volgende"
+          }
+        }
+      }
+    },
+    "Next Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende maat"
+          }
+        }
+      }
+    },
+    "Next Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende noot"
           }
         }
       }
@@ -2232,7 +3256,17 @@
         }
       }
     },
-    "No key signature was read.": {
+    "No key signature was read. Check the key against the PDF.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen voortekening gelezen. Controleer de toonaard met de pdf."
+          }
+        }
+      }
+    },
+    "No key was read.": {
       "localizations": {
         "nl": {
           "stringUnit": {
@@ -2242,12 +3276,12 @@
         }
       }
     },
-    "No key signature was read. Check the key against the PDF.": {
+    "No music could be read in this PDF.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er is geen voortekening gelezen. Controleer de toonaard met de pdf."
+            "value": "Er kon geen muziek worden gelezen in deze PDF."
           }
         }
       }
@@ -2332,12 +3366,22 @@
         }
       }
     },
-    "Not Added": {
+    "Not added: %@": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niet toegevoegd"
+            "value": "Niet toegevoegd: %@"
+          }
+        }
+      }
+    },
+    "Not available": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet beschikbaar"
           }
         }
       }
@@ -2348,6 +3392,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niet omgezet"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noot"
+          }
+        }
+      }
+    },
+    "Note deleted. %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noot verwijderd. %@"
           }
         }
       }
@@ -2392,6 +3456,16 @@
         }
       }
     },
+    "Nothing chosen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niets gekozen"
+          }
+        }
+      }
+    },
     "Nothing found": {
       "localizations": {
         "nl": {
@@ -2402,12 +3476,12 @@
         }
       }
     },
-    "Nothing left to check.": {
+    "Nothing yet": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niets meer na te kijken."
+            "value": "Nog niets"
           }
         }
       }
@@ -2442,6 +3516,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "nl": {
@@ -2472,12 +3556,72 @@
         }
       }
     },
+    "On": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aan"
+          }
+        }
+      }
+    },
     "Only a bar of rests can become a rest of several bars.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Alleen een maat met rusten kan een rust van meerdere maten worden."
+          }
+        }
+      }
+    },
+    "Only PDFs can be converted.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen PDF's kunnen worden omgezet."
+          }
+        }
+      }
+    },
+    "Only PDFs can be converted. %@ wasn't added.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen PDF's kunnen worden omgezet. %@ is niet toegevoegd."
+          }
+        }
+      }
+    },
+    "Only PDFs can be converted. %@ weren't added.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen PDF's kunnen worden omgezet. %@ zijn niet toegevoegd."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Instellingen"
+          }
+        }
+      }
+    },
+    "Opens Getting Music.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent Muziek ontvangen."
           }
         }
       }
@@ -2554,6 +3698,46 @@
         }
       }
     },
+    "Page %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina %lld"
+          }
+        }
+      }
+    },
+    "Pair the pedal in System Settings, under Bluetooth.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel het pedaal in Systeeminstellingen, onder Bluetooth."
+          }
+        }
+      }
+    },
+    "Pair the pedal in the iPad’s Settings, under Bluetooth.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel het pedaal in Instellingen van de iPad, onder Bluetooth."
+          }
+        }
+      }
+    },
+    "Part %lld of %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partij %1$lld van %2$lld"
+          }
+        }
+      }
+    },
     "PDF": {
       "localizations": {
         "nl": {
@@ -2620,6 +3804,26 @@
         }
       }
     },
+    "PDF In is in the Large Score folder in iCloud Drive. Added PDFs move to PDF In, Added.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF In staat in de map Large Score in iCloud Drive. Toegevoegde PDF's gaan naar PDF In, Added."
+          }
+        }
+      }
+    },
+    "PDFs Without Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pdf's zonder muziek"
+          }
+        }
+      }
+    },
     "Pen": {
       "localizations": {
         "nl": {
@@ -2636,6 +3840,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Piano"
+          }
+        }
+      }
+    },
+    "Pitch": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toonhoogte"
           }
         }
       }
@@ -2670,6 +3884,16 @@
         }
       }
     },
+    "Press the pedal": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Druk op het pedaal"
+          }
+        }
+      }
+    },
     "Preview": {
       "localizations": {
         "nl": {
@@ -2686,6 +3910,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voorbeeld van de eerste pagina"
+          }
+        }
+      }
+    },
+    "Previous Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorige maat"
+          }
+        }
+      }
+    },
+    "Previous Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorige noot"
           }
         }
       }
@@ -2790,12 +4034,42 @@
         }
       }
     },
+    "Rehearsal mark %@, bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetitieletter %1$@, maat %2$lld"
+          }
+        }
+      }
+    },
+    "Rehearsal Mark…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetitieletter…"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Verwijder"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verwijderen?"
           }
         }
       }
@@ -2810,12 +4084,32 @@
         }
       }
     },
+    "Remove this piece from this Mac": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder dit stuk van deze Mac"
+          }
+        }
+      }
+    },
     "Remove Tie": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Verwijder overbinding"
+          }
+        }
+      }
+    },
+    "Remove…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder…"
           }
         }
       }
@@ -2830,6 +4124,16 @@
         }
       }
     },
+    "Rename Piece": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig naam van stuk"
+          }
+        }
+      }
+    },
     "Rename Programme": {
       "localizations": {
         "nl": {
@@ -2840,12 +4144,42 @@
         }
       }
     },
+    "Repeat": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaling"
+          }
+        }
+      }
+    },
+    "Repeat, bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaling, maat %lld"
+          }
+        }
+      }
+    },
     "Repeated bars are printed again where they're played, with D.C., D.S. and Coda followed, so pages only turn forward. Key reminders print the key's sharp or flat on every note it applies to.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Herhaalde maten staan opnieuw waar ze gespeeld worden, met D.C., D.S. en Coda gevolgd, zodat je alleen vooruit bladert. Voortekenherinneringen zetten de kruis of mol van de toonsoort bij elke noot waarvoor die geldt."
+          }
+        }
+      }
+    },
+    "Repeated bars are printed again where they're played. Key reminders print the key's sharps and flats on the notes.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaalde maten staan opnieuw waar ze gespeeld worden. Voortekenherinneringen zetten de kruisen en mollen van de toonsoort bij de noten."
           }
         }
       }
@@ -2866,6 +4200,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vervang de muziek"
+          }
+        }
+      }
+    },
+    "Replaces the music of %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vervangt de muziek van %@"
           }
         }
       }
@@ -2900,12 +4244,72 @@
         }
       }
     },
+    "Scan %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan %@"
+          }
+        }
+      }
+    },
+    "Segno": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segno"
+          }
+        }
+      }
+    },
+    "Segno, bar %lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segno, maat %lld"
+          }
+        }
+      }
+    },
+    "Send Again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw versturen"
+          }
+        }
+      }
+    },
     "Send every piece under To Check to the library as it is": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Stuur elk stuk onder Te controleren zoals het is naar de bibliotheek"
+          }
+        }
+      }
+    },
+    "Send Log…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuur logboek…"
+          }
+        }
+      }
+    },
+    "Send the changed music to the library again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuur de gewijzigde muziek opnieuw naar de bibliotheek"
           }
         }
       }
@@ -2966,6 +4370,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maat instellen"
+          }
+        }
+      }
+    },
+    "Sharp or Flat": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kruis of mol"
+          }
+        }
+      }
+    },
+    "Sharps and flats from the key are printed on the notes.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kruisen en mollen van de toonsoort staan bij de noten."
+          }
+        }
+      }
+    },
+    "Show Inspector": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon inspector"
+          }
+        }
+      }
+    },
+    "Show the fixes and details (⌥⌘I)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon de verbeteringen en gegevens (⌥⌘I)"
           }
         }
       }
@@ -3166,6 +4610,16 @@
         }
       }
     },
+    "Skip": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sla over"
+          }
+        }
+      }
+    },
     "Sort": {
       "localizations": {
         "nl": {
@@ -3226,12 +4680,42 @@
         }
       }
     },
+    "Stop Converting": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop met omzetten"
+          }
+        }
+      }
+    },
+    "Stop converting this PDF (⌘.)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop met het omzetten van deze PDF (⌘.)"
+          }
+        }
+      }
+    },
     "Stop Using This Folder": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Gebruik deze map niet meer"
+          }
+        }
+      }
+    },
+    "Stopped": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestopt"
           }
         }
       }
@@ -3252,6 +4736,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo"
+          }
+        }
+      }
+    },
+    "Tempo…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo…"
           }
         }
       }
@@ -3286,12 +4780,62 @@
         }
       }
     },
+    "the file couldn't be written": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "het bestand kon niet worden geschreven"
+          }
+        }
+      }
+    },
+    "The folder %@ can't be found. Choose it again in Getting Music.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De map %@ is niet te vinden. Kies hem opnieuw bij Muziek ontvangen."
+          }
+        }
+      }
+    },
+    "The folder %@ can't be found. It may have been moved, renamed or deleted.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De map %@ is niet te vinden. Misschien is hij verplaatst, hernoemd of verwijderd."
+          }
+        }
+      }
+    },
+    "the folder can't be written to": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "er kan niet in de map worden geschreven"
+          }
+        }
+      }
+    },
     "The key couldn't be set here.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "De toonaard kon hier niet worden ingesteld."
+          }
+        }
+      }
+    },
+    "The library is empty": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bibliotheek is leeg"
           }
         }
       }
@@ -3306,12 +4850,92 @@
         }
       }
     },
+    "The music as Large Score shows it": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek zoals Large Score ze toont"
+          }
+        }
+      }
+    },
+    "The music at its usual size (⌘0 in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek op gewone grootte (⌘0 in de muziek)"
+          }
+        }
+      }
+    },
+    "The music couldn't be saved on this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek kon niet op deze Mac worden bewaard."
+          }
+        }
+      }
+    },
+    "The music couldn't be saved to iCloud Drive: %@. Check that iCloud Drive is on in System Preferences, then Send Again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek kon niet in iCloud Drive worden bewaard: %@. Controleer of iCloud Drive aan staat in Systeemvoorkeuren en kies dan Opnieuw versturen."
+          }
+        }
+      }
+    },
     "The music couldn't be transposed.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "De muziek kon niet worden getransponeerd."
+          }
+        }
+      }
+    },
+    "The music goes to the Large Score folder in iCloud Drive. To see it on the iPad, choose that folder in Large Score's Settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muziek gaat naar de map Large Score in iCloud Drive. Kies die map in Large Score bij Instellingen om ze op de iPad te zien."
+          }
+        }
+      }
+    },
+    "The music reader didn't start. Quit Large Score Converter, open it again, then Try Again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muzieklezer startte niet. Stop Large Score Converter, open het opnieuw en kies dan Probeer opnieuw."
+          }
+        }
+      }
+    },
+    "The music reader is missing from this copy of Large Score Converter. Download it again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De muzieklezer ontbreekt in deze kopie van Large Score Converter. Download het opnieuw."
+          }
+        }
+      }
+    },
+    "The music was read from a PDF by a program and may have mistakes. Opens the PDF beside it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een programma heeft deze muziek uit een pdf gelezen; er kunnen fouten in zitten. Opent de pdf ernaast."
           }
         }
       }
@@ -3336,16 +4960,6 @@
         }
       }
     },
-    "The library is empty. Add music there first.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De bibliotheek is leeg. Voeg daar eerst muziek toe."
-          }
-        }
-      }
-    },
     "The music at this size": {
       "localizations": {
         "nl": {
@@ -3356,32 +4970,12 @@
         }
       }
     },
-    "The music couldn't be put in iCloud Drive.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De muziek kon niet in iCloud Drive worden gezet."
-          }
-        }
-      }
-    },
     "The music couldn't be read.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "De muziek kon niet worden gelezen."
-          }
-        }
-      }
-    },
-    "The music couldn't be saved.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De muziek kon niet worden bewaard."
           }
         }
       }
@@ -3442,22 +5036,52 @@
         }
       }
     },
-    "The PDF has it like this (Return)": {
+    "The PDF has it like this (Return in the music)": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zo staat het in de pdf (Return)"
+            "value": "Zo staat het in de PDF (Return in de muziek)"
           }
         }
       }
     },
-    "The PDF has no sharps or flats either (Return)": {
+    "The PDF has more staves than this part.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De pdf heeft ook geen kruisen of mollen (Return)"
+            "value": "De PDF heeft meer notenbalken dan deze partij."
+          }
+        }
+      }
+    },
+    "The PDF has no sharps or flats either (Return in the music)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De PDF heeft ook geen kruisen of mollen (Return in de muziek)"
+          }
+        }
+      }
+    },
+    "The PDF is removed from this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De PDF wordt van deze Mac verwijderd."
+          }
+        }
+      }
+    },
+    "The pedal turns pages.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het pedaal slaat de bladzijden om."
           }
         }
       }
@@ -3468,6 +5092,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Het stuk en je notities erbij worden van deze iPad verwijderd."
+          }
+        }
+      }
+    },
+    "The piece and your notes on it are removed from this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het stuk en je notities erbij worden van deze Mac verwijderd."
+          }
+        }
+      }
+    },
+    "The piece and your notes on it are removed from your library on every device.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het stuk en je notities erbij worden op al je apparaten uit je bibliotheek verwijderd."
+          }
+        }
+      }
+    },
+    "The piece is marked as checked against the PDF.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het stuk wordt gemarkeerd als nagekeken met de pdf."
+          }
+        }
+      }
+    },
+    "The piece is marked as checked.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het stuk wordt gemarkeerd als nagekeken."
+          }
+        }
+      }
+    },
+    "the piece's PDF is missing on this Mac": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de PDF van het stuk ontbreekt op deze Mac"
+          }
+        }
+      }
+    },
+    "The pieces and your notes on them are removed from this iPad.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De stukken en je notities erbij worden van deze iPad verwijderd."
+          }
+        }
+      }
+    },
+    "The pieces and your notes on them are removed from this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De stukken en je notities erbij worden van deze Mac verwijderd."
           }
         }
       }
@@ -3492,12 +5186,62 @@
         }
       }
     },
+    "The version before it may still open.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De versie ervoor opent misschien wel."
+          }
+        }
+      }
+    },
+    "There is no bar %lld. The music has bars %lld to %lld.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen maat %1$lld. De muziek heeft maten %2$lld tot %3$lld."
+          }
+        }
+      }
+    },
+    "there isn't enough free space": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "er is niet genoeg vrije ruimte"
+          }
+        }
+      }
+    },
+    "There's no PDF for this piece. Send it again from Large Score Converter with its PDF, or check it against the paper copy.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen pdf bij dit stuk. Stuur het opnieuw vanuit Large Score Converter met de pdf, of vergelijk het met de papieren versie."
+          }
+        }
+      }
+    },
     "These words can't be changed.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Deze woorden kunnen niet gewijzigd worden."
+          }
+        }
+      }
+    },
+    "They also leave %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ze verdwijnen ook uit %@."
           }
         }
       }
@@ -3512,6 +5256,16 @@
         }
       }
     },
+    "They go as they are, named after their PDFs. The iPad marks them to check against the PDF. The music goes to the Large Score folder in iCloud Drive. To see it on the iPad, choose that folder in Large Score's Settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ze gaan zoals ze zijn, genoemd naar hun pdf. De iPad markeert ze om met de pdf te controleren. De muziek gaat naar de map Large Score in iCloud Drive. Kies die map in Large Score bij Instellingen om ze op de iPad te zien."
+          }
+        }
+      }
+    },
     "Thin": {
       "localizations": {
         "nl": {
@@ -3522,22 +5276,102 @@
         }
       }
     },
-    "This MusicXML file has no parts to show.": {
+    "This bar couldn't be found on the PDF.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit MusicXML-bestand heeft geen partijen om te tonen."
+            "value": "Deze maat werd niet gevonden in de PDF."
           }
         }
       }
     },
-    "This MusicXML is written bar by bar instead of part by part. Export it again as a standard MusicXML file.": {
+    "This change couldn't be saved. Try again.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze MusicXML is per maat geschreven in plaats van per partij. Exporteer het opnieuw als standaard MusicXML-bestand."
+            "value": "Deze wijziging kon niet worden bewaard. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "This file has no music to show. Export it again from your notation program.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand bevat geen muziek om te tonen. Exporteer het opnieuw vanuit je notatieprogramma."
+          }
+        }
+      }
+    },
+    "This file is damaged and can't be opened. Export it again from your notation program.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand is beschadigd en kan niet worden geopend. Exporteer het opnieuw vanuit je notatieprogramma."
+          }
+        }
+      }
+    },
+    "This file is saved in a form Large Score can't read. Export it again from your notation program.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bestand is bewaard in een vorm die Large Score niet kan lezen. Exporteer het opnieuw vanuit je notatieprogramma."
+          }
+        }
+      }
+    },
+    "This is a PDF. Convert it with Large Score Converter on a Mac first.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is een pdf. Zet hem eerst om met Large Score Converter op een Mac."
+          }
+        }
+      }
+    },
+    "this Mac didn't allow it to be written": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deze Mac stond het schrijven niet toe"
+          }
+        }
+      }
+    },
+    "This Mac stays awake until it's done.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze Mac blijft wakker tot het klaar is."
+          }
+        }
+      }
+    },
+    "This music couldn't be shown. Convert the PDF again, or add a clearer scan of it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze muziek kon niet worden getoond. Zet de PDF opnieuw om, of voeg een duidelijkere scan ervan toe."
+          }
+        }
+      }
+    },
+    "This music hasn't finished downloading.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze muziek is nog niet helemaal binnen."
           }
         }
       }
@@ -3572,42 +5406,12 @@
         }
       }
     },
-    "This compressed MusicXML file can't be opened. Export it again.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit gecomprimeerde MusicXML-bestand kan niet worden geopend. Exporteer het opnieuw."
-          }
-        }
-      }
-    },
     "This file couldn't be opened. Check that it has finished downloading, then add it again.": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Dit bestand kon niet geopend worden. Controleer of het helemaal gedownload is en voeg het opnieuw toe."
-          }
-        }
-      }
-    },
-    "This is a PDF. Large Score reads MusicXML: convert the PDF on the Mac first, or add it together with its MusicXML.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit is een pdf. Large Score leest MusicXML: zet de pdf eerst om op de Mac, of voeg hem samen met zijn MusicXML toe."
-          }
-        }
-      }
-    },
-    "This isn't a MusicXML file.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit is geen MusicXML-bestand."
           }
         }
       }
@@ -3628,16 +5432,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deze muziek kon niet worden getoond."
-          }
-        }
-      }
-    },
-    "This music is still on its way from iCloud.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deze muziek komt nog binnen via iCloud."
           }
         }
       }
@@ -3668,6 +5462,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dit stuk houdt zijn eigen instellingen."
+          }
+        }
+      }
+    },
+    "This piece was deleted on another device.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit stuk is op een ander apparaat verwijderd."
           }
         }
       }
@@ -3848,6 +5652,26 @@
         }
       }
     },
+    "Treble clef parts are most often for %@ instruments.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partijen in solsleutel zijn meestal voor instrumenten in %@."
+          }
+        }
+      }
+    },
+    "Trial page": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proefpagina"
+          }
+        }
+      }
+    },
     "Trombone": {
       "localizations": {
         "nl": {
@@ -3878,12 +5702,52 @@
         }
       }
     },
+    "Try Again converts the PDF again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer opnieuw zet de PDF nog eens om."
+          }
+        }
+      }
+    },
     "Tuba": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Tuba"
+          }
+        }
+      }
+    },
+    "Turn Pages with a Pedal": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blader met een pedaal"
+          }
+        }
+      }
+    },
+    "Turn pages with a pedal": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blader met een pedaal"
+          }
+        }
+      }
+    },
+    "Type a whole number of bars, 1 or more.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ een heel aantal maten, 1 of meer."
           }
         }
       }
@@ -3904,6 +5768,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maak de laatste verbetering ongedaan (⌘Z)"
+          }
+        }
+      }
+    },
+    "Untitled piece": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuk zonder titel"
           }
         }
       }
@@ -4018,6 +5892,36 @@
         }
       }
     },
+    "Waiting for %@ to be converted first.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht tot eerst %@ is omgezet."
+          }
+        }
+      }
+    },
+    "Waiting for %lld pieces to be converted first.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht tot eerst %lld stukken zijn omgezet."
+          }
+        }
+      }
+    },
+    "Waiting for a Part": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht op een partij"
+          }
+        }
+      }
+    },
     "Waiting for the piece before it.": {
       "localizations": {
         "nl": {
@@ -4034,6 +5938,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Let op"
+          }
+        }
+      }
+    },
+    "Where your music comes from": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waar je muziek vandaan komt"
           }
         }
       }
@@ -4078,6 +5992,16 @@
         }
       }
     },
+    "Writing Notes": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notities schrijven"
+          }
+        }
+      }
+    },
     "Written For": {
       "localizations": {
         "nl": {
@@ -4098,12 +6022,52 @@
         }
       }
     },
+    "Wrong Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foute noot"
+          }
+        }
+      }
+    },
     "Yellow on Black": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Geel op zwart"
+          }
+        }
+      }
+    },
+    "Your fixes are removed from this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je verbeteringen worden van deze Mac verwijderd."
+          }
+        }
+      }
+    },
+    "Your fixes are removed from this Mac. The copy in the library stays.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je verbeteringen worden van deze Mac verwijderd. De kopie in de bibliotheek blijft."
+          }
+        }
+      }
+    },
+    "Your fixes couldn't be saved. Try again.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je verbeteringen konden niet worden bewaard. Probeer het opnieuw."
           }
         }
       }
@@ -4354,6 +6318,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "dubbel octaaf"
+          }
+        }
+      }
+    },
+    "Your Own Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je eigen map"
+          }
+        }
+      }
+    },
+    "Zoom In Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek groter"
+          }
+        }
+      }
+    },
+    "Zoom in on the PDF (⌘+)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak de PDF groter (⌘+)"
+          }
+        }
+      }
+    },
+    "Zoom In PDF": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF groter"
+          }
+        }
+      }
+    },
+    "Zoom Out Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek kleiner"
+          }
+        }
+      }
+    },
+    "Zoom out on the PDF (⌘−)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak de PDF kleiner (⌘−)"
+          }
+        }
+      }
+    },
+    "Zoom Out PDF": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF kleiner"
+          }
+        }
+      }
+    },
+    "♭ Flat": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "♭ Mol"
+          }
+        }
+      }
+    },
+    "♮ Natural": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "♮ Herstellingsteken"
+          }
+        }
+      }
+    },
+    "♯ Sharp": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "♯ Kruis"
           }
         }
       }

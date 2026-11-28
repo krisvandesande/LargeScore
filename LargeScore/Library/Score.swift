@@ -46,6 +46,26 @@ final class Score {
 
     var partIDs: [String] { partID.split(separator: " ").map(String.init) }
 
+    /// The title as people read it: a file's name reads as "Untitled piece".
+    var shownTitle: String { PieceTitle.isFileName(title) ? String(localized: "Untitled piece") : title }
+
+    /// The programmes the piece is in, by name, in name order, each once.
+    var programmeNames: [String] {
+        var seen = Set<String>()
+        return (entries ?? []).compactMap { $0.programme?.name }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Before the piece is deleted: each programme it's in remembers its title, so
+    /// the programme can say once that it was removed (on every device, by sync).
+    func leaveProgrammes() {
+        // Twice in one programme is noted once: the programme keeps each title once.
+        for programme in (entries ?? []).compactMap(\.programme) where !programme.isDeleted {
+            programme.noteRemoved(shownTitle)
+        }
+    }
+
     private func show(_ parts: [ScorePart]) {
         partID = parts.map(\.id).joined(separator: " ")
         partName = parts.map(\.name).joined(separator: ", ")
@@ -140,7 +160,7 @@ final class Score {
 
     /// What the reader opens.
     var piece: Piece {
-        Piece(id: id.uuidString, title: title, composer: composer, partIDs: partIDs,
+        Piece(id: id.uuidString, title: shownTitle, composer: composer, partIDs: partIDs,
               source: .stored(musicXML ?? Data()), version: changedAt, transposition: transposition)
     }
 

@@ -51,7 +51,7 @@ struct NotesTests {
     @Test func eraserFindsWhatsUnderTheFinger() {
         var geometry = BarGeometry(page: try! #require(SVGScene(svg: #"<svg viewBox="0 0 100 100"></svg>"#)), firstBar: 1,
                                    request: LayoutRequest(pageSize: CGSize(width: 100, height: 100), staffHeight: 16))
-        geometry.bars = [(1, CGRect(x: 0, y: 40, width: 50, height: 16)), (2, CGRect(x: 50, y: 40, width: 50, height: 16))]
+        geometry.bars = [.init(number: 1, box: CGRect(x: 0, y: 40, width: 50, height: 16)), .init(number: 2, box: CGRect(x: 50, y: 40, width: 50, height: 16))]
         let ink = geometry.mark(ink: [CGPoint(x: 10, y: 30), CGPoint(x: 20, y: 30)])!
         let circle = Mark(bar: 2, kind: .circle)
         #expect(ink.bar == 1)

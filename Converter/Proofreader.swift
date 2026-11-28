@@ -9,8 +9,23 @@ struct Proofreader: View {
     /// Where each bar is on the PDF, once the PDF's staves have been found.
     let pdf: PDFDocument?
     let staves: [PDFPlaces.Staff]?
+    /// Return passes an item only while the music has the keyboard.
+    @ObservedObject var focus = MusicFocus()
+    /// The Checked Against the PDF tick, set when the last item is done.
+    var checked: Binding<Bool> = .constant(false)
+    /// Sends the piece to the library, offered once everything is checked.
+    var send: (() -> Void)?
+    /// "Send Again" once the library has a copy.
+    var sendTitle: LocalizedStringKey = "Send to Library"
     @State private var index = 0
     @State private var picture: NSImage?
+    /// Why the PDF's bar can't be shown, when it can't.
+    @State private var noPicture: String?
+    /// Each bar's place on the PDF, worked out once per version of the music.
+    @State private var layout: (version: Date, layout: PDFPlaces.Layout)?
+    /// Whether there was something to check while the piece was open, so that
+    /// finishing the last one sets the tick.
+    @State private var hadItems = false
 
     private var items: [FixModel.CheckItem] { model.checkItems }
     private var current: FixModel.CheckItem? {
@@ -36,6 +51,11 @@ struct Proofreader: View {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+                    if let noPicture {
+                        Text(noPicture)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let picture {
                         Image(nsImage: picture)
                             .resizable()
@@ -56,8 +76,8 @@ struct Proofreader: View {
                                 .accessibilityLabel(Text("Next to Check"))
                         }
                         Button("Looks Right") { passRight(current) }
-                            .keyboardShortcut(.return, modifiers: [])
-                            .help(current == .key ? "The PDF has no sharps or flats either (Return)" : "The PDF has it like this (Return)")
+                            .shortcut(.return, modifiers: [], when: focus.focused)
+                            .help(current == .key ? "The PDF has no sharps or flats either (Return in the music)" : "The PDF has it like this (Return in the music)")
                     }
                     .controlSize(.large)
                 }
@@ -65,21 +85,49 @@ struct Proofreader: View {
                 .padding(FixPanel.inset)
                 .task(id: Shown(item: current, version: model.version, found: staves != nil)) {
                     model.show(current)
-                    picture = makePicture(for: current)
+                    showPicture(for: current)
                 }
             } else {
-                Label {
-                    Text("Nothing left to check.").foregroundColor(.primary)
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-                }
-                .font(.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, FixPanel.inset)
-                .padding(.vertical, 10)
+                allChecked
             }
         }
         .background(Color(nsColor: .windowBackgroundColor))
+        .onAppear { hadItems = !items.isEmpty }
+        .onChange(of: items.isEmpty) { empty in
+            if !empty { hadItems = true; return }
+            guard hadItems else { return }
+            // The last one done: the piece is checked, and sending is the next step.
+            hadItems = false
+            checked.wrappedValue = true
+            Announce.say(String(localized: "All checked"))
+        }
+    }
+
+    /// Nothing left: the tick, and Send to Library.
+    private var allChecked: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label {
+                Text("All checked").foregroundColor(.primary)
+            } icon: {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
+            }
+            .font(.title3.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+            Toggle("Checked Against the PDF", isOn: checked)
+                .toggleStyle(.checkbox)
+                .fixedSize()
+            if let send {
+                Button(sendTitle, action: send)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .buttonStyle(.borderedProminent)
+                    .help("Put the music and the PDF in iCloud Drive for the iPad (⌘Return)")
+            }
+        }
+        .controlSize(.large)
+        .font(.body)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, FixPanel.inset)
+        .padding(.vertical, 12)
     }
 
     private struct Shown: Hashable {
@@ -90,7 +138,7 @@ struct Proofreader: View {
 
     private func heading(_ item: FixModel.CheckItem) -> String {
         switch item {
-        case .key: String(localized: "Key Signature")
+        case .key: String(localized: "Key")
         case .time: String(localized: "Time Signature")
         case .bar(let id): model.barNumbers[id].map { String(localized: "Bar \($0)") } ?? String(localized: "Bar")
         }
@@ -98,10 +146,10 @@ struct Proofreader: View {
 
     private func reason(_ item: FixModel.CheckItem) -> String {
         switch item {
-        case .key: return String(localized: "No key signature was read.")
+        case .key: return String(localized: "No key was read.")
         case .time: return String(localized: "No time signature was read.")
         case .bar(let id):
-            let time = model.edit.time(atBar: id)
+            let time = model.time(atBar: id)
             return String(localized: "The notes don't add up to \(time.beats)/\(time.beatType).")
         }
     }
@@ -139,12 +187,31 @@ struct Proofreader: View {
         if item == .key { model.setKey(0, fromStart: true) } else { model.pass(item) }
     }
 
-    private func makePicture(for item: FixModel.CheckItem) -> NSImage? {
-        guard let pdf, let staves, let bar = model.bar(of: item),
-              let place = PDFPlaces.bars(in: model.xml, staves: staves)[bar] else { return nil }
-        if case .bar = item {
-            return PDFPlaces.picture(of: place, in: pdf, mark: true)
+    /// The PDF's line for an item, or one line saying why it can't be shown. Nothing
+    /// is said while the PDF's staves are still being found.
+    private func showPicture(for item: FixModel.CheckItem) {
+        guard let pdf, let staves, let bar = model.bar(of: item) else {
+            picture = nil
+            noPicture = nil
+            return
         }
-        return PDFPlaces.picture(of: place, in: pdf, mark: false)
+        let places: PDFPlaces.Layout
+        if let layout, layout.version == model.version {
+            places = layout.layout
+        } else {
+            places = PDFPlaces.layout(in: model.xml, staves: staves)
+            layout = (model.version, places)
+        }
+        guard let place = places.places[bar] else {
+            picture = nil
+            noPicture = places.pdfHasMoreStaves
+                ? String(localized: "The PDF has more staves than this part.")
+                : String(localized: "This bar couldn't be found on the PDF.")
+            return
+        }
+        let mark: Bool
+        if case .bar = item { mark = true } else { mark = false }
+        picture = PDFPlaces.picture(of: place, in: pdf, mark: mark)
+        noPicture = picture == nil ? String(localized: "This bar couldn't be found on the PDF.") : nil
     }
 }

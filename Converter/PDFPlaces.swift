@@ -23,6 +23,24 @@ nonisolated enum PDFPlaces {
     /// on the staves found in the PDF, in reading order, and each line's bars spread
     /// over its staff by the widths Audiveris measured.
     static func bars(in xml: String, staves found: [Staff]) -> [String: Place] {
+        layout(in: xml, staves: found).places
+    }
+
+    /// Each bar's place, with what was counted: the lines of music read and the
+    /// systems found on the PDF, to say why a bar has no place.
+    struct Layout: Equatable {
+        var places: [String: Place] = [:]
+        var lines = 0
+        var systems = 0
+
+        /// More systems on the PDF than lines of this part: the PDF is a full score
+        /// (or has other staves), so no line can be matched to its staff.
+        var pdfHasMoreStaves: Bool { places.isEmpty && lines > 0 && systems > lines }
+    }
+
+    private static let measurePattern = try! NSRegularExpression(pattern: #"<measure\b([^>]*)>([\s\S]*?)</measure>"#)
+
+    static func layout(in xml: String, staves found: [Staff]) -> Layout {
         let part = xml.range(of: "</part>").map { String(xml[..<$0.lowerBound]) } ?? xml
         let perSystem = max(part.firstMatch(#"<staves>\s*(\d+)\s*</staves>"#).flatMap(Int.init) ?? 1, 1)
         // Staves grouped into systems: a piano part has two to a line.
@@ -39,8 +57,7 @@ nonisolated enum PDFPlaces {
         }
 
         var lines: [[(id: String?, width: CGFloat?)]] = []
-        let pattern = try! NSRegularExpression(pattern: #"<measure\b([^>]*)>([\s\S]*?)</measure>"#)
-        for match in pattern.matches(in: part, range: NSRange(part.startIndex..., in: part)) {
+        for match in measurePattern.matches(in: part, range: NSRange(part.startIndex..., in: part)) {
             guard let attributesRange = Range(match.range(at: 1), in: part), let bodyRange = Range(match.range(at: 2), in: part) else { continue }
             let attributes = String(part[attributesRange])
             let body = String(part[bodyRange])
@@ -53,7 +70,7 @@ nonisolated enum PDFPlaces {
 
         // Only when every line Audiveris read has its staff: otherwise it missed or
         // joined lines, and a bar would be shown in the wrong place.
-        guard lines.count == systems.count else { return [:] }
+        guard lines.count == systems.count else { return Layout(lines: lines.count, systems: systems.count) }
         var places: [String: Place] = [:]
         for (line, staff) in zip(lines, systems) {
             let known = line.compactMap(\.width)
@@ -72,7 +89,7 @@ nonisolated enum PDFPlaces {
                 x += share
             }
         }
-        return places
+        return Layout(places: places, lines: lines.count, systems: systems.count)
     }
 
     /// The staves on every page of a PDF, top to bottom: five dark rows, evenly spaced,

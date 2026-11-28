@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The buttons for the selected note and its bar, as the iPad's Fix Notes has them.
-/// Up and Down arrows move the note; Delete removes it.
+/// The keys for the note (arrows, Delete) belong to the music pane, so they never act
+/// while a text field is being typed in.
 struct FixPanel: View {
     @ObservedObject var model: FixModel
     @State private var asking: Question?
@@ -40,7 +41,7 @@ struct FixPanel: View {
         }
         .sheet(item: $asking) { question in
             WordsSheet(title: title(question), prompt: prompt(question), text: $words,
-                       confirm: confirmTitle(question)) {
+                       confirm: confirmTitle(question), check: { Self.problem(question, $0) }) {
                 answer(question)
                 asking = nil
             } cancel: {
@@ -72,11 +73,9 @@ struct FixPanel: View {
                 field("Pitch") {
                     HStack(spacing: 8) {
                         Button { model.apply(.step(-1)) } label: { Label("Lower", systemImage: "arrow.down") }
-                            .keyboardShortcut(.downArrow, modifiers: [])
-                            .help("A step lower (↓)")
+                            .help("A step lower (↓ in the music)")
                         Button { model.apply(.step(1)) } label: { Label("Higher", systemImage: "arrow.up") }
-                            .keyboardShortcut(.upArrow, modifiers: [])
-                            .help("A step higher (↑)")
+                            .help("A step higher (↑ in the music)")
                     }
                 }
                 field("Sharp or Flat") {
@@ -89,6 +88,7 @@ struct FixPanel: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
+                    .accessibilityLabel(Text("Sharp or Flat"))
                 }
             }
             field("Length") {
@@ -102,6 +102,7 @@ struct FixPanel: View {
                     }
                     .labelsHidden()
                     .fixedSize()
+                    .accessibilityLabel(Text("Length"))
                     toggle("Dot", isOn: model.selectedHasDot) { model.apply(.toggleDot) }
                     if !model.selectedIsRest {
                         toggle("Tie to Next", isOn: model.selectedIsTied) { model.apply(.toggleTie) }
@@ -114,8 +115,7 @@ struct FixPanel: View {
                     Button("Add After") { model.addNote() }
                         .help("Add a note after this one")
                     Button("Delete") { model.deleteNote() }
-                        .keyboardShortcut(.delete, modifiers: [])
-                        .help("Delete this note (⌫)")
+                        .help("Delete this note (⌫ in the music)")
                         .accessibilityLabel(Text("Delete Note"))
                 }
             }
@@ -156,7 +156,7 @@ struct FixPanel: View {
                 .accessibilityLabel(Text("Clef"))
                 .accessibilityValue(Text(model.currentClef.name))
             }
-            field("Key Signature") {
+            field("Key") {
                 Menu {
                     ForEach(MusicXMLEdit.keys.reversed(), id: \.self) { fifths in
                         Button { model.setKey(fifths) } label: {
@@ -172,7 +172,7 @@ struct FixPanel: View {
                 }
                 .fixedSize()
                 .help("Set the key from this bar on. Notes without their own sharp or flat follow it.")
-                .accessibilityLabel(Text("Key Signature"))
+                .accessibilityLabel(Text("Key"))
                 .accessibilityValue(Text(KeyName.name(model.currentKey)))
             }
             field("Add") {
@@ -240,13 +240,13 @@ struct FixPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// A field: its name above, small, and the controls under it.
+    /// A field: its name above and the controls under it.
     private func field<Content: View>(_ name: LocalizedStringKey, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if name != "" {
                 Text(name)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.body)
+                    .foregroundColor(.primary)
                     .accessibilityHidden(true)
             }
             content()
@@ -284,10 +284,22 @@ struct FixPanel: View {
         }
     }
 
+    /// Why a typed answer can't be used, said in the sheet instead of closing it.
+    private static func problem(_ question: Question, _ typed: String) -> String? {
+        guard case .restBars = question else { return nil }
+        return restBars(typed) == nil ? String(localized: "Type a whole number of bars, 1 or more.") : nil
+    }
+
+    /// A typed number of bars of rest: a whole number, 1 or more.
+    nonisolated static func restBars(_ typed: String) -> Int? {
+        guard let count = Int(typed.trimmingCharacters(in: .whitespacesAndNewlines)), count >= 1 else { return nil }
+        return count
+    }
+
     private func answer(_ question: Question) {
         let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
         switch question {
-        case .restBars: if let count = Int(text), count >= 1 { model.setRestBars(count) }
+        case .restBars: if let count = Self.restBars(text) { model.setRestBars(count) }
         case .change(let index): if !text.isEmpty { model.setWords(at: index, to: text) }
         case .tempo: if !text.isEmpty { model.add(.tempo(text)) }
         case .rehearsal: if !text.isEmpty { model.add(.rehearsal(text)) }
@@ -301,8 +313,17 @@ private struct WordsSheet: View {
     let prompt: LocalizedStringKey
     @Binding var text: String
     let confirm: LocalizedStringKey
+    /// Why the typed text can't be used, or nil.
+    var check: (String) -> String? = { _ in nil }
     let done: () -> Void
     let cancel: () -> Void
+    @State private var problem: String?
+
+    private func finish() {
+        problem = check(text)
+        guard let problem else { done(); return }
+        Announce.say(problem)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -310,11 +331,17 @@ private struct WordsSheet: View {
             TextField(prompt, text: $text)
                 .font(.body)
                 .textFieldStyle(.roundedBorder)
-                .onSubmit(done)
+                .onSubmit(finish)
+                .onChange(of: text) { _ in problem = nil }
+            if let problem {
+                Label(problem, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
                 Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
-                Button(confirm, action: done).keyboardShortcut(.defaultAction)
+                Button(confirm, action: finish).keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
         }

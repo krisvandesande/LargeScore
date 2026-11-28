@@ -30,6 +30,19 @@ What simulators can't tell us: an evening with the real player, at their size, i
 12. Say "Tap Library", "Tap Notes", "Next Page" (Voice Control).
 13. With VoiceOver, swipe through the reader: each page is announced with its bars.
 
+## First launch and getting music
+
+14. Set up from the start (delete the app first): instruments, size, lines, where music comes from, the pedal. Does pressing the pedal turn the trial page, and does Open Settings make finding Bluetooth easy enough?
+15. Music from the Mac Pro: convert a PDF with Large Score Converter and Send to Library. It must appear in the library by itself within a minute; Settings › Getting Music shows its arrival.
+16. iCloud off: sign out of iCloud (or turn off iCloud Drive) on a spare iPad. The Library's top line says the library is only on this iPad and opens Getting Music; the delete confirmation says "from this iPad".
+17. A failed import: AirDrop a PDF and a non-music file. Each row says "Not added" and what to do; with nothing to add the button is Done.
+18. A piece with several parts for the instrument (Trombone 1 and 2): the part picked follows My Part and the row says why.
+
+## Rehearsal tools
+
+19. Go To: jump to a bar number, a rehearsal letter and a repeat start from the strip; the bars shown match the printed numbers.
+20. Flags: mark a Wrong Note in the reader; the library row says "1 bar to fix"; fixing the bar in Fix Notes clears it.
+
 ## Afterwards
 
 Write what was found into `docs/accessibility-findings.md`, with the date and the iPad.

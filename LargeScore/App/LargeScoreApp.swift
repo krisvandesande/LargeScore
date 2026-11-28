@@ -54,7 +54,7 @@ struct RootView: View {
             // AirDrop, Open In and the share sheet hand files over here.
             .onOpenURL { url in
                 section = .library
-                Task { await importer.receive([url], instruments: settings.instruments, context: context) }
+                Task { await importer.receive([url], instruments: settings.instruments, myPart: settings.myPart, context: context) }
             }
             .sheet(item: $importer.session) { session in
                 ImportSheet(session: session)
@@ -63,7 +63,7 @@ struct RootView: View {
                 // Music folders are looked at whenever the app comes to the front: Large
                 // Score's own in iCloud Drive always, a chosen one too.
                 guard now == .active else { folder.stopWatching(); return }
-                let look = { Task { await folder.look(instruments: settings.instruments, context: context, importer: importer) } }
+                let look = { Task { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) } }
                 _ = look()
                 folder.startWatching { _ = look() }
             }
@@ -99,7 +99,7 @@ struct RootView: View {
                 let urls = ["evening-air-quartet.mxl", "evening-air-quartet.musicxml", "long-piece.musicxml",
                             "converted-by-audiveris.mxl", "converted-by-audiveris.pdf"]
                     .compactMap { Bundle.main.url(forResource: $0, withExtension: nil) }
-                await importer.receive(urls, instruments: settings.instruments, context: context)
+                await importer.receive(urls, instruments: settings.instruments, myPart: settings.myPart, context: context)
             }
     }
 
@@ -216,7 +216,17 @@ enum LaunchOptions {
     static var importSamples: Bool { ProcessInfo.processInfo.arguments.contains("-importSamples") }
 
     /// Made once per launch: two containers on one synced store fight over it.
-    static let container: ModelContainer = {
+    static var container: ModelContainer { opened.container }
+
+    /// True when sync refused to start and the library opened on this device only
+    /// (iCloud off or signed out): said once on Getting Music and in the Library.
+    static var libraryIsLocalOnly: Bool { opened.localOnly }
+
+    /// `-simulateICloudOff` shows the iCloud-off states in tests.
+    static var simulatesICloudOff: Bool { ProcessInfo.processInfo.arguments.contains("-simulateICloudOff") }
+    static var isTesting: Bool { ProcessInfo.processInfo.arguments.contains("-resetSettings") }
+
+    private static let opened: (container: ModelContainer, localOnly: Bool) = {
         let inMemory = ProcessInfo.processInfo.arguments.contains("-resetSettings")
         // Synced through the iCloud container in the entitlements; in tests, on this
         // device only.
@@ -226,14 +236,16 @@ enum LaunchOptions {
         CloudSchema.initializeIfNeeded()
         #endif
         let models: [any PersistentModel.Type] = [Score.self, Programme.self, ProgrammeEntry.self, Annotation.self]
-        if let container = try? ModelContainer(for: Schema(models), configurations: configuration) { return container }
+        if let container = try? ModelContainer(for: Schema(models), configurations: configuration) {
+            return (container, simulatesICloudOff)
+        }
         // Should sync refuse to start, the library still opens, on this device only;
         // failing that, an empty one for this launch rather than an app that won't open.
         if let local = try? ModelContainer(for: Schema(models), configurations: ModelConfiguration(cloudKitDatabase: .none)) {
-            return local
+            return (local, true)
         }
         do {
-            return try ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+            return (try ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)), true)
         } catch {
             fatalError("The library could not be opened: \(error)")
         }

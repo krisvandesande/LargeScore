@@ -50,7 +50,8 @@ struct LargeButtonStyle: ButtonStyle {
             .font(.title3.weight(.semibold))
             .multilineTextAlignment(.center)
             .foregroundStyle(prominent ? Palette.onAccent : Palette.accent)
-            .padding(.horizontal, round ? 0 : 28)
+            // Words beside a round end get its extra room (see `PillShape.roundEnd`).
+            .padding(.horizontal, round ? 0 : 28 + PillShape.roundEnd(32))
             .air(.vertical, round ? 0 : 8)
             .frame(minWidth: round ? height : nil, minHeight: height)
             .background(prominent ? Palette.accent : Palette.buttonFill, in: PillShape(radius: 32))

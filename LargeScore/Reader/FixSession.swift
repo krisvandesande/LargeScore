@@ -5,6 +5,8 @@ import SwiftUI
 @Observable
 final class FixSession {
     private(set) var edit: MusicXMLEdit
+    /// The music as fixing began, to tell which bars were changed.
+    private let original: String
     private var undoStack: [String] = []
     private(set) var version = Date()
     /// Bars whose notes don't add up to the time signature, worked out after each change.
@@ -12,22 +14,44 @@ final class FixSession {
     /// Each bar's number as parts count them (every bar of a multi-bar rest counts).
     private(set) var barNumbers: [String: Int] = [:]
     var selectedNote: String? { didSet { readSelection() } }
-    var selectedBar: String?
-    /// The selected note's text, read once when the selection or the music changes:
-    /// the fix bar asks for it many times a redraw.
+    var selectedBar: String? { didSet { readSelection() } }
+    /// The selection, read once when it or the music changes: the fix bar asks for
+    /// these many times a redraw, and reading them scans the file.
     private(set) var selectedXML: String?
+    private(set) var selectedLength: MusicXMLEdit.Length?
+    /// The selected note as a musician would say it ("B flat, quarter"), or "Rest, half".
+    private(set) var selectedSummary: String?
+    /// Words written in the selected bar.
+    private(set) var selectedWords: [MusicXMLEdit.Words] = []
+    /// The bar holds only rests, so it can become a rest of several bars.
+    private(set) var selectedBarIsRest = false
+    /// How many bars the selected bar's rest lasts.
+    private(set) var selectedRestBars = 1
     /// Undo keeps this many steps: each holds the whole file.
     static let undoLimit = 100
     var problem: LocalizedStringResource?
 
     init(xml: String) {
-        edit = MusicXMLEdit(xml: MusicXMLEdit.withIDs(xml))
+        let start = MusicXMLEdit(xml: MusicXMLEdit.withIDs(xml))
+        edit = start
+        original = start.xml
         wrongBars = edit.barsThatDontAddUp()
         barNumbers = edit.barNumbers()
     }
 
     var hasChanges: Bool { !undoStack.isEmpty }
     var xml: String { edit.xml }
+
+    /// Of `ids`, the bars whose music is not what it was when fixing began, or that
+    /// are gone. A bar that wasn't in the music to begin with doesn't count.
+    func changedBars(among ids: [String]) -> [String] {
+        let before = MusicXMLEdit(xml: original)
+        return ids.filter { id in
+            guard let then = before.elementRange("measure", id: id) else { return false }
+            guard let now = edit.elementRange("measure", id: id) else { return true }
+            return edit.xml[now] != original[then]
+        }
+    }
 
     func apply(_ change: MusicXMLEdit.NoteChange) {
         guard let id = selectedNote else { return }
@@ -56,10 +80,6 @@ final class FixSession {
         if let added { selectedNote = added }
     }
 
-    var selectedWords: [MusicXMLEdit.Words] {
-        selectedBar.map { edit.words(inBar: $0) } ?? []
-    }
-
     func setWords(at index: Int, to text: String) {
         guard let bar = selectedBar else { return }
         perform(problem: "These words can't be changed.") { try $0.setWords(inBar: bar, at: index, to: text) }
@@ -74,18 +94,6 @@ final class FixSession {
     func setTime(beats: Int, beatType: Int) {
         guard let bar = selectedBar else { return }
         perform(problem: "This bar can't be changed that way.") { try $0.setTime(beats: beats, beatType: beatType, bar: bar) }
-    }
-
-    /// The bar holds only rests, so it can become a rest of several bars.
-    var selectedBarIsRest: Bool {
-        guard let bar = selectedBar, let range = edit.elementRange("measure", id: bar) else { return false }
-        let xml = String(edit.xml[range])
-        return xml.count(of: #"<note[\s>]"#) == xml.count(of: #"<rest[\s>/]"#)
-    }
-
-    var selectedRestBars: Int {
-        guard let bar = selectedBar, let range = edit.elementRange("measure", id: bar) else { return 1 }
-        return String(edit.xml[range]).firstMatch(#"<multiple-rest\b[^>]*>(\d+)</multiple-rest>"#).flatMap(Int.init) ?? 1
     }
 
     func setRestBars(_ count: Int) {
@@ -133,24 +141,30 @@ final class FixSession {
     }
 
     private func readSelection() {
-        guard let id = selectedNote, let range = edit.elementRange("note", id: id) else { selectedXML = nil; return }
-        selectedXML = String(edit.xml[range])
+        if let id = selectedNote, let range = edit.elementRange("note", id: id) {
+            let note = String(edit.xml[range])
+            selectedXML = note
+            selectedLength = note.firstMatch(#"<type>([^<]*)</type>"#).flatMap(MusicXMLEdit.Length.init)
+            selectedSummary = Self.summary(of: note, length: selectedLength)
+        } else {
+            selectedXML = nil
+            selectedLength = nil
+            selectedSummary = nil
+        }
+        if let bar = selectedBar, let range = edit.elementRange("measure", id: bar) {
+            let xml = String(edit.xml[range])
+            selectedBarIsRest = xml.count(of: #"<note[\s>]"#) == xml.count(of: #"<rest[\s>/]"#)
+            selectedRestBars = xml.firstMatch(#"<multiple-rest\b[^>]*>(\d+)</multiple-rest>"#).flatMap(Int.init) ?? 1
+            selectedWords = edit.words(inBar: bar)
+        } else {
+            selectedBarIsRest = false
+            selectedRestBars = 1
+            selectedWords = []
+        }
     }
 
-    // MARK: The selected note
-
-
-    var selectedIsRest: Bool { selectedXML?.contains("<rest") ?? false }
-    var selectedHasDot: Bool { selectedXML?.contains("<dot>") ?? false }
-    var selectedIsTied: Bool { selectedXML?.contains(#"<tie type="start">"#) ?? false }
-    var selectedLength: MusicXMLEdit.Length? {
-        selectedXML?.firstMatch(#"<type>([^<]*)</type>"#).flatMap(MusicXMLEdit.Length.init)
-    }
-
-    /// The selected note as a musician would say it ("B flat, quarter"), or "Rest, half".
-    var selectedSummary: String? {
-        guard let note = selectedXML else { return nil }
-        let length = selectedLength.map { String(localized: $0.name) }
+    private static func summary(of note: String, length: MusicXMLEdit.Length?) -> String? {
+        let length = length.map { String(localized: $0.name) }
         if note.contains("<rest") {
             return [String(localized: "Rest"), length].compactMap { $0 }.joined(separator: ", ")
         }
@@ -159,6 +173,13 @@ final class FixSession {
         let name = NoteNames.current.words(step, alter: alter)
         return [name, length].compactMap { $0 }.joined(separator: ", ")
     }
+
+    // MARK: The selected note
+
+
+    var selectedIsRest: Bool { selectedXML?.contains("<rest") ?? false }
+    var selectedHasDot: Bool { selectedXML?.contains("<dot>") ?? false }
+    var selectedIsTied: Bool { selectedXML?.contains(#"<tie type="start">"#) ?? false }
 }
 
 extension MusicXMLEdit.Length {
@@ -233,12 +254,15 @@ struct FixBar: View {
     private var alertContent: some View {
             switch asking {
             case .restBars:
-                TextField("Number of bars", text: $words)
+                TextField(String(), text: $words)
                     .keyboardType(.numberPad)
-            case .change:
-                TextField("Words", text: $words)
+                    .accessibilityLabel(Text(alertTitle))
+            case .change, .tempo:
+                TextField(String(), text: $words)
+                    .accessibilityLabel(Text(alertTitle))
             default:
-                TextField(asking == .tempo ? "Words above the bar" : "Letter or number", text: $words)
+                TextField("Letter or number", text: $words)
+                    .accessibilityLabel(Text(alertTitle))
             }
             Button(asking == .restBars || asking.map({ if case .change = $0 { true } else { false } }) == true ? "Change" : "Add") {
                 let text = words.trimmingCharacters(in: .whitespacesAndNewlines)

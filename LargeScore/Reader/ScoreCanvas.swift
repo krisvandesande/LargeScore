@@ -13,10 +13,11 @@ struct ScoreCanvas: View {
     /// Extra weight on note heads, clefs and other glyphs, in page units: an outline
     /// in the ink around every filled shape. Zero draws them as engraved.
     var glyphWeight: CGFloat = 0
-    /// Notes on this page and, for a half turn, on the next one.
-    var marks: [Mark] = []
+    /// Notes on this page and, for a half turn, on the next one, already placed on
+    /// their bars (`BarGeometry.placed`), so a redraw doesn't look them up again.
+    var marks: [PlacedMark] = []
     var geometry: BarGeometry? = nil
-    var upperMarks: [Mark] = []
+    var upperMarks: [PlacedMark] = []
     var upperGeometry: BarGeometry? = nil
     var notesInk: Color = Palette.notes
 
@@ -27,7 +28,7 @@ struct ScoreCanvas: View {
             context.withCGContext { cg in
                 guard let upper, let split else {
                     Self.draw(scene, in: cg, size: size, ink: cgInk, glyphWeight: glyphWeight,
-                              marks: geometry.map { (marks, $0, notesColour) })
+                              placed: geometry.map { (marks, $0, notesColour) })
                     return
                 }
                 let box = scene.viewBox
@@ -36,12 +37,12 @@ struct ScoreCanvas: View {
                 cg.saveGState()
                 cg.clip(to: CGRect(x: -size.width, y: -size.height, width: size.width * 3, height: size.height + y))
                 Self.draw(upper, in: cg, size: size, ink: cgInk, glyphWeight: glyphWeight,
-                          marks: upperGeometry.map { (upperMarks, $0, notesColour) })
+                          placed: upperGeometry.map { (upperMarks, $0, notesColour) })
                 cg.restoreGState()
                 cg.saveGState()
                 cg.clip(to: CGRect(x: -size.width, y: y, width: size.width * 3, height: size.height * 2))
                 Self.draw(scene, in: cg, size: size, ink: cgInk, glyphWeight: glyphWeight,
-                          marks: geometry.map { (marks, $0, notesColour) })
+                          placed: geometry.map { (marks, $0, notesColour) })
                 cg.restoreGState()
                 cg.setFillColor(cgInk)
                 cg.fill(CGRect(x: 0, y: y - 2, width: size.width, height: 4))
@@ -57,7 +58,8 @@ struct ScoreCanvas: View {
     }
 
     static func draw(_ scene: SVGScene, in cg: CGContext, size: CGSize, ink: CGColor, text: Bool = true, glyphWeight: CGFloat = 0,
-                     marks: (marks: [Mark], geometry: BarGeometry, colour: CGColor)? = nil) {
+                     marks: (marks: [Mark], geometry: BarGeometry, colour: CGColor)? = nil,
+                     placed: (marks: [PlacedMark], geometry: BarGeometry, colour: CGColor)? = nil) {
         let box = scene.viewBox
         let scale = min(size.width / box.width, size.height / box.height)
         cg.saveGState()
@@ -95,6 +97,9 @@ struct ScoreCanvas: View {
         if let marks {
             drawMarks(marks.marks, geometry: marks.geometry, in: cg, colour: marks.colour)
         }
+        if let placed {
+            drawMarks(placed.marks, geometry: placed.geometry, in: cg, colour: placed.colour)
+        }
         cg.restoreGState()
     }
 }
@@ -102,12 +107,17 @@ struct ScoreCanvas: View {
 extension ScoreCanvas {
     /// Notes over the music, in page units (the page is drawn at one point a unit).
     static func drawMarks(_ marks: [Mark], geometry: BarGeometry, in cg: CGContext, colour: CGColor) {
+        drawMarks(geometry.placed(marks), geometry: geometry, in: cg, colour: colour)
+    }
+
+    static func drawMarks(_ placed: [PlacedMark], geometry: BarGeometry, in cg: CGContext, colour: CGColor) {
         let space = geometry.space
         cg.saveGState()
         cg.setStrokeColor(colour)
         cg.setFillColor(colour)
-        for mark in marks {
-            for box in geometry.boxes(of: mark.bar) {
+        for item in placed {
+            let mark = item.mark
+            for box in item.boxes {
                 switch mark.kind {
                 case .ink:
                     guard let first = mark.points.first else { continue }
@@ -133,6 +143,19 @@ extension ScoreCanvas {
                     cg.restoreGState()
                     cg.setLineWidth(space * 0.15)
                     cg.stroke(area)
+                case .wrongNote:
+                    // A clear outline round the bar, with a cross above its start: the
+                    // music inside stays as printed, to compare with the paper.
+                    let area = box.insetBy(dx: -space * 0.5, dy: -space * 1.5)
+                    cg.setLineWidth(space * 0.3)
+                    cg.stroke(area)
+                    let side = space * 2.6
+                    let symbol = CGRect(x: area.minX, y: area.minY - side - space * 0.3, width: side, height: side)
+                    if let image = UIImage(systemName: "xmark.circle.fill")?.withTintColor(UIColor(cgColor: colour), renderingMode: .alwaysOriginal) {
+                        UIGraphicsPushContext(cg)
+                        image.draw(in: symbol)
+                        UIGraphicsPopContext()
+                    }
                 case .watch:
                     let at = geometry.place(mark.position, in: box)
                     let side = space * 3

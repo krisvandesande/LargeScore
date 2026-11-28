@@ -19,6 +19,29 @@ final class ImportSession: Identifiable {
         /// Worked out once: the sheet redraws on every key typed in the title.
         var data: Data
         var barCount: Int
+        /// Why the part shown was picked; nil when the person chose it or it was kept.
+        var pick: PartChoice.Reason? = nil
+        /// The title the existing piece shows, worked out once.
+        var existingTitle: String? = nil
+
+        /// What adding will do with this file, said in its row.
+        var outcome: Outcome {
+            if parts.isEmpty { return .choosePart }
+            if existing != nil, replace { return .replaces(existingTitle ?? "") }
+            return .new
+        }
+    }
+
+    enum Outcome: Equatable {
+        case new, choosePart
+        case replaces(String)
+    }
+
+    /// Where the files came from: a sheet that opens by itself says why.
+    enum Origin: Equatable {
+        case picked
+        case largeScoreFolder
+        case folder(String)
     }
 
     struct Failure: Identifiable {
@@ -30,10 +53,16 @@ final class ImportSession: Identifiable {
     let id = UUID()
     var candidates: [Candidate] = []
     var failures: [Failure] = []
+    private(set) var origin: Origin
 
     var isReady: Bool { !candidates.isEmpty && candidates.allSatisfy { !$0.parts.isEmpty } }
 
-    init(files: [MusicFile], failures: [Failure], instruments: [Instrument], library: [Score]) {
+    /// Every file failed: nothing to add, the sheet only reports.
+    var onlyFailures: Bool { candidates.isEmpty }
+
+    init(files: [MusicFile], failures: [Failure], instruments: [Instrument], library: [Score],
+         myPart: Int = 1, origin: Origin = .picked) {
+        self.origin = origin
         // A file with no part to show could never be chosen, and would hold back the rest.
         self.failures = failures + files.filter(\.parts.isEmpty).map { Failure(fileName: $0.fileName, reason: .noParts) }
         candidates = files.filter { !$0.parts.isEmpty }.map { file in
@@ -43,11 +72,13 @@ final class ImportSession: Identifiable {
             let kept = existing.map { score in
                 file.parts.filter { score.partIDs.contains($0.id) }
             } ?? []
-            let suggested = file.suggestedPart(for: instruments).map { [$0] } ?? []
+            let suggestion = PartChoice.suggest(file.parts, instruments: instruments, myPart: myPart)
             return Candidate(file: file, title: file.title, composer: file.composer ?? "",
-                             parts: kept.isEmpty ? suggested : kept, existing: existing,
+                             parts: kept.isEmpty ? (suggestion.map { [$0.part] } ?? []) : kept, existing: existing,
                              replace: matches.count == 1,
-                             data: Data(file.xml.utf8), barCount: file.barCount)
+                             data: Data(file.xml.utf8), barCount: file.barCount,
+                             pick: kept.isEmpty ? suggestion?.reason : nil,
+                             existingTitle: existing.map { PieceTitle.shown($0.title) })
         }
     }
 
@@ -56,6 +87,8 @@ final class ImportSession: Identifiable {
         let names = Set(candidates.map(\.file.fileName))
         candidates += other.candidates.filter { !names.contains($0.file.fileName) }
         failures += other.failures
+        // Files the person picked keep the sheet theirs; otherwise the newest reason.
+        if origin != .picked, other.origin != .picked { origin = other.origin }
     }
 
     /// Adds or replaces every piece, then saves. Returns how many were added or replaced.
@@ -156,14 +189,14 @@ final class ImportCoordinator {
     var namingProgramme = false
     private(set) var isReading = false
 
-    func receive(_ urls: [URL], instruments: [Instrument], context: ModelContext) async {
+    func receive(_ urls: [URL], instruments: [Instrument], myPart: Int = 1, context: ModelContext) async {
         guard !urls.isEmpty else { return }
         isReading = true
         let (files, failures) = await ImportSession.read(urls)
         isReading = false
         Self.removeInboxCopies(urls)
         let library = (try? context.fetch(FetchDescriptor<Score>())) ?? []
-        let arriving = ImportSession(files: files, failures: failures, instruments: instruments, library: library)
+        let arriving = ImportSession(files: files, failures: failures, instruments: instruments, library: library, myPart: myPart)
         if let session {
             // A sheet already open keeps what was typed and chosen; the new files join it.
             session.add(arriving)
@@ -213,14 +246,56 @@ nonisolated struct DroppedMusic: Transferable {
 }
 
 extension MusicFile.Failure {
+    /// What went wrong and what to do, in plain words.
     var message: LocalizedStringResource {
         switch self {
-        case .notMusicXML: "This isn't a MusicXML file."
-        case .timewise: "This MusicXML is written bar by bar instead of part by part. Export it again as a standard MusicXML file."
-        case .damaged: "This compressed MusicXML file can't be opened. Export it again."
-        case .pdf: "This is a PDF. Large Score reads MusicXML: convert the PDF on the Mac first, or add it together with its MusicXML."
+        case .notMusicXML: "Large Score can't read this file. In your notation program, choose Export, then MusicXML, and add that file."
+        case .timewise: "This file is saved in a form Large Score can't read. Export it again from your notation program."
+        case .damaged: "This file is damaged and can't be opened. Export it again from your notation program."
+        case .pdf: "This is a PDF. Convert it with Large Score Converter on a Mac first."
         case .unreadable: "This file couldn't be opened. Check that it has finished downloading, then add it again."
-        case .noParts: "This MusicXML file has no parts to show."
+        case .noParts: "This file has no music to show. Export it again from your notation program."
+        }
+    }
+}
+
+/// The part to offer first, and why: the first part any of the player's instruments
+/// plays (in the player's order); when several parts are for that instrument, the
+/// one at My Part's place among them; else the only part. Shared by Add Music and the
+/// music folders, so both choose alike.
+nonisolated enum PartChoice {
+    enum Reason: Equatable {
+        /// The one part for this instrument.
+        case instrument(Instrument)
+        /// My Part's place among several parts for the instrument.
+        case numbered(Int, of: Int)
+    }
+
+    struct Pick: Equatable {
+        var part: ScorePart
+        var reason: Reason?
+    }
+
+    static func suggest(_ parts: [ScorePart], instruments: [Instrument], myPart: Int) -> Pick? {
+        for instrument in instruments {
+            let matches = parts.filter { instrument.matches($0) }
+            guard !matches.isEmpty else { continue }
+            if matches.count == 1 { return Pick(part: matches[0], reason: .instrument(instrument)) }
+            let place = min(max(myPart, 1), matches.count)
+            return Pick(part: matches[place - 1], reason: .numbered(place, of: matches.count))
+        }
+        return parts.count == 1 ? parts.first.map { Pick(part: $0, reason: nil) } : nil
+    }
+}
+
+extension PartChoice.Reason {
+    /// "Chosen for your trombone", "Part 2 of 3".
+    var text: String {
+        switch self {
+        case .instrument(let instrument):
+            String(localized: "Chosen for your \(String(localized: instrument.title).lowercased())")
+        case .numbered(let place, let count):
+            String(localized: "Part \(place) of \(count)")
         }
     }
 }

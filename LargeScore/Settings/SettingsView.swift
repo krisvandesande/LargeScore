@@ -4,9 +4,6 @@ import UIKit
 struct SettingsView: View {
     @Environment(ReaderSettings.self) private var settings
     @Environment(MusicFolder.self) private var folder
-    @Environment(ImportCoordinator.self) private var importer
-    @Environment(\.modelContext) private var context
-    @State private var choosingFolder = false
     @AppStorage(NoteNames.key) private var noteNames = NoteNames.standard
 
     var body: some View {
@@ -25,7 +22,7 @@ struct SettingsView: View {
                         Text("Thin").tag(false)
                         Text("Bold").tag(true)
                     }
-                    FittingPicker(String(localized: "Color Mode"), value: String(localized: settings.pageColour.title), selection: $settings.pageColour) {
+                    FittingPicker(String(localized: "Colour"), value: String(localized: settings.pageColour.title), selection: $settings.pageColour) {
                         ForEach(ReaderSettings.PageColour.allCases) { colour in
                             Text(colour.title).tag(colour)
                         }
@@ -86,26 +83,26 @@ struct SettingsView: View {
                     }
                     .accessibilityValue(Text(Self.languageName))
                     .accessibilityHint("Opens Large Score in the Settings app, where the language is chosen.")
+                } footer: {
+                    Text("Large Score shows this part first; other parts of the same piece go under Other Parts.")
+                        .formNote()
                 }
                 Section {
-                    LabeledContent("Music Folder") {
-                        Text(folder.folderName ?? String(localized: "None"))
+                    NavigationLink {
+                        GettingMusicView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text("Getting Music")
+                            if folder.problem != nil {
+                                Spacer(minLength: 8)
+                                // Words, not only a colour or a symbol.
+                                Text("Needs Attention").foregroundStyle(Palette.quiet)
+                            }
+                        }
                     }
-                    Button(folder.isSet ? "Choose Another Folder" : "Choose Folder") { choosingFolder = true }
-                    if folder.isSet {
-                        Button("Stop Using This Folder", role: .destructive) { folder.forget() }
+                    NavigationLink("Turn Pages with a Pedal") {
+                        PedalPage(inSettings: true)
                     }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Music in the Large Score folder in iCloud Drive is added by itself. A folder chosen here is read too: new and changed MusicXML files are added whenever Large Score comes to the front. A new version replaces the music of the piece and keeps your notes.")
-                        if let result = folder.lastResult { Text(result) }
-                    }
-                    .formNote()
-                }
-                .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
-                    guard case .success(let url) = result else { return }
-                    folder.choose(url)
-                    Task { await folder.look(instruments: settings.instruments, context: context, importer: importer) }
                 }
                 Section {
                     NavigationLink("About") { AboutView() }
@@ -154,7 +151,8 @@ struct AboutView: View {
         Form {
             Section {
                 LabeledContent("Version", value: version)
-                Link("Source Code", destination: URL(string: "https://github.com/krisvandesande/LargeScore")!)
+                Link("Help", destination: Support.helpURL)
+                Link("Source Code", destination: Support.sourceURL)
             }
             Section {
                 VStack(alignment: .leading, spacing: 8) {

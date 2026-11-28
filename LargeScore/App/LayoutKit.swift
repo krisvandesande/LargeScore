@@ -310,6 +310,12 @@ nonisolated struct PillShape: InsettableShape {
         copy.inset += amount
         return copy
     }
+
+    /// The extra padding a round end needs beside words: r × (1 − π/4), so the
+    /// words sit as far from the curve as they would from a square end's corner.
+    static func roundEnd(_ radius: CGFloat) -> CGFloat {
+        radius * (1 - .pi / 4)
+    }
 }
 
 /// A word pill: words that wrap, air that grows, and the regular capsule's corner kept
@@ -325,6 +331,8 @@ struct Pill<Label: View, Background: ShapeStyle>: View {
         label()
             .fixedSize(horizontal: false, vertical: true)
             .air(.horizontal, horizontal)
+            // Round ends with words: their extra room (see `PillShape.roundEnd`).
+            .padding(.horizontal, PillShape.roundEnd(radius))
             .air(.vertical, vertical)
             .background(background, in: PillShape(radius: radius))
             .background {

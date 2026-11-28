@@ -1,15 +1,28 @@
 # PDFs to Large Score, on the Mac Pro
 
-**Large Score Converter** (the Mac app in `Converter/`) replaces the steps below once
-it's signed: drag PDFs onto its window, check and fix each piece beside its PDF,
-and Send to Library. Audiveris 5.11 (Intel) is inside the app, so step 2 isn't
-needed; only iCloud Drive (step 1). The watched folder and `install.sh` are then
-not needed either.
+**Large Score Converter** (the Mac app in `Converter/`) replaces the steps below:
+drag PDFs onto its window, check and fix each piece beside its PDF, and Send to
+Library. Audiveris 5.11 (Intel) and Tesseract's English data are inside the app, so
+steps 2 and 3 aren't needed; only iCloud Drive (step 1).
 
 To install it: run `scripts/release-converter.sh` on the development Mac (it signs,
 notarises and staples), copy `build/converter/Large Score Converter.zip` to the Mac
 Pro (AirDrop, iCloud Drive or a USB stick), double-click the zip and drag Large
 Score Converter into Applications. Being notarised, it opens like any other app.
+
+**The app watches "PDF In" itself.** PDFs put in iCloud Drive, "Large Score", "PDF In"
+(from any Mac, iPad or iPhone, a mailed PDF saved there with Save to Files) are added
+to its list and moved to "PDF In", "Added". Settings turns this off. If the old
+script below was ever installed on the Mac Pro, remove it, so the two don't both
+take the same PDFs: open Terminal in the `scripts/macpro` folder and run
+`bash install.sh --remove` (it leaves the folders and files alone).
+
+Also in the app: File, Import from iPhone or iPad, Scan Documents (Continuity Camera:
+the iPhone scans a paper part straight into the list); Help, Send Log, which makes a
+mail with the log and the chosen piece's PDF attached; Stop Converting while a piece
+is being read; and the Mac stays awake until a conversion is done.
+
+## The old script route
 
 For pieces that only exist as a PDF. The Mac Pro (2013, Intel, macOS 12 Monterey)
 converts each PDF to MusicXML with Audiveris and puts it, with the PDF beside it,

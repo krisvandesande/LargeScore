@@ -51,6 +51,11 @@ struct MacRootView: View {
             case .programmes: break
             }
         }
+        // A programme deleted here or on another device while selected: back to the
+        // Library, selected in the sidebar, not a programme row that's gone.
+        .onChange(of: programmes.map(\.id)) { _, ids in
+            if case .programme(let id) = selection, !ids.contains(id) { selection = .library }
+        }
         .onChange(of: commands.namingProgramme, initial: true) { _, asked in
             if asked { naming = true; commands.namingProgramme = false }
         }
@@ -59,8 +64,6 @@ struct MacRootView: View {
             Button("Cancel", role: .cancel) { newName = "" }
             Button("Create") { create() }
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-        } message: {
-            Text("For example the rehearsal or concert it's for.")
         }
         .confirmationDialog(Text("Delete \(deleting?.name ?? "")?"), isPresented: present($deleting), titleVisibility: .visible) {
             Button("Delete Programme", role: .destructive) {

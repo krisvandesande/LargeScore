@@ -47,7 +47,14 @@ lipo -info "$app/Contents/MacOS/Large Score Converter"
 # Audiveris inside the app (Contents/Helpers), signed from the inside out with the
 # same Developer ID: notarisation checks every program and library, the native
 # libraries inside its jars included.
-[ -d vendor/audiveris/Audiveris.app ] || scripts/fetch-audiveris.sh
+[ -d vendor/audiveris/Audiveris.app ] && [ -f vendor/tessdata/eng.traineddata ] || scripts/fetch-audiveris.sh
+# Tesseract's English data, which Audiveris needs to read words: the app points
+# TESSDATA_PREFIX at Contents/Resources/tessdata (sealed by the app's own signature).
+eng_sha=daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047
+[ "$(shasum -a 256 vendor/tessdata/eng.traineddata | cut -d' ' -f1)" = "$eng_sha" ] || {
+  echo "error: vendor/tessdata/eng.traineddata doesn't match its checksum; run scripts/fetch-audiveris.sh" >&2; exit 1; }
+mkdir -p "$app/Contents/Resources/tessdata"
+cp vendor/tessdata/eng.traineddata "$app/Contents/Resources/tessdata/eng.traineddata"
 helper="$app/Contents/Helpers/Audiveris.app"
 rm -rf "$app/Contents/Helpers" && mkdir -p "$app/Contents/Helpers"
 ditto vendor/audiveris/Audiveris.app "$helper"

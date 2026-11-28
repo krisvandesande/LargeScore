@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 /// Every programme; one can be Today's, and the app opens on it.
 struct ProgrammesView: View {
@@ -80,8 +81,6 @@ struct ProgrammesView: View {
                 Button("Cancel", role: .cancel) { newName = "" }
                 Button("Create") { create() }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
-            } message: {
-                Text("For example the rehearsal or concert it's for.")
             }
             .confirmationDialog(Text("Delete \(deleting?.name ?? "")?"), isPresented: present($deleting), titleVisibility: .visible) {
                 Button("Delete Programme", role: .destructive) {
@@ -108,7 +107,8 @@ private struct ProgrammeRow: View {
     let programme: Programme
 
     var body: some View {
-        let count = programme.orderedEntries.count
+        // Counted, not sorted: the row needs only how many.
+        let count = (programme.entries ?? []).filter { $0.score != nil }.count
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 12) {
                 Text(programme.name)
@@ -117,8 +117,8 @@ private struct ProgrammeRow: View {
                     Text("Today")
                         .font(.headline)
                         .foregroundStyle(Palette.onAccent)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 4)
+                        .padding(.horizontal, 12 + PillShape.roundEnd(14))
+                        .air(.vertical, 4)
                         .background(Palette.accent, in: PillShape(radius: 14))
                 }
             }
@@ -179,13 +179,59 @@ struct ProgrammePieces: View {
     @Environment(ReaderSettings.self) private var settings
     @Environment(ScoreLoader.self) private var loader
     @State private var openAt: OpenAt?
+    /// The pieces in playing order, worked out when the programme changes.
+    @State private var rows: [Row] = []
+    /// Titles of pieces deleted from the library, said once.
+    @State private var removed: [String] = []
+
+    struct Row: Identifiable {
+        var id: UUID
+        var entry: ProgrammeEntry
+        var score: Score
+        var title: String
+        var composer: String?
+    }
+
+    /// What the rows are built from: entries, their order and their pieces' titles.
+    private struct RowsKey: Hashable {
+        struct Item: Hashable {
+            var id: UUID
+            var order: Int
+            var score: UUID?
+            var title: String?
+            var composer: String?
+            var changedAt: Date?
+        }
+        var items: [Item]
+    }
+
+    private var rowsKey: RowsKey {
+        RowsKey(items: (programme.entries ?? []).map {
+            RowsKey.Item(id: $0.id, order: $0.order, score: $0.score?.id, title: $0.score?.title,
+                         composer: $0.score?.composer, changedAt: $0.score?.changedAt)
+        })
+    }
 
     var body: some View {
-        let entries = programme.orderedEntries
-        content(entries)
+        content
+            .task(id: rowsKey) {
+                guard !programme.isDeleted else { return }
+                rows = programme.orderedEntries.compactMap { entry in
+                    entry.score.map { Row(id: entry.id, entry: entry, score: $0, title: PartGrouping.parse($0.shownTitle).name, composer: $0.composer) }
+                }
+            }
+            .task(id: programme.removedTitles) {
+                // Said once: read, then forgotten, here and on every device.
+                let list = programme.removedList
+                guard !list.isEmpty else { return }
+                removed = list
+                programme.removedTitles = ""
+                try? context.save()
+                UIAccessibility.post(notification: .announcement, argument: list.map { String(localized: "\($0) was removed from the library") }.joined(separator: ". "))
+            }
             // Today's pieces laid out ahead at the reader's size, so none waits to appear.
-            .task(id: TodayKey(pieces: programme.isToday ? programme.scores.map(\.piece) : [], area: loader.readerArea)) {
-                guard programme.isToday, let area = loader.readerArea else { return }
+            .task(id: TodayKey(rows: programme.isToday ? rowsKey : nil, area: loader.readerArea)) {
+                guard programme.isToday, let area = loader.readerArea, !programme.isDeleted else { return }
                 let settings = settings
                 await loader.layOutAhead(programme.scores.map(\.piece)) {
                     settings.layoutRequest(for: area, centred: true, piece: $0.id)
@@ -194,13 +240,23 @@ struct ProgrammePieces: View {
     }
 
     private struct TodayKey: Hashable {
-        var pieces: [Piece]
+        var rows: RowsKey?
         var area: CGSize?
     }
 
     @ViewBuilder
-    private func content(_ entries: [ProgrammeEntry]) -> some View {
+    private var content: some View {
         List {
+            if !removed.isEmpty {
+                Section {
+                    ForEach(removed, id: \.self) { title in
+                        Text("\(title) was removed from the library")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button("OK") { withAnimation { removed = [] } }
+                }
+                .font(.title3)
+            }
             Section {
                 Toggle("Today’s Programme", isOn: Binding(
                     get: { programme.isToday },
@@ -214,15 +270,15 @@ struct ProgrammePieces: View {
                 Text("Today’s programme is what Large Score opens on.").formNote()
             }
             Section {
-                if entries.isEmpty {
+                if rows.isEmpty {
                     Text("No pieces yet")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .air(.vertical, 8)
                 }
-                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     Button {
-                        openAt = OpenAt(index: index, pieces: programme.scores.map(\.piece))
+                        openAt = OpenAt(index: index, pieces: rows.filter { !$0.score.isDeleted }.map(\.score.piece))
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 20) {
                             // Shows that a row can be held and dragged to a new place;
@@ -239,10 +295,10 @@ struct ProgrammePieces: View {
                                     .frame(minWidth: 28, alignment: .trailing)
                             }
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(PartGrouping.parse(entry.score?.title ?? "").name)
+                                Text(row.title)
                                     .font(.title2.weight(.semibold))
                                     .foregroundStyle(.primary)
-                                if let composer = entry.score?.composer, !composer.isEmpty {
+                                if let composer = row.composer, !composer.isEmpty {
                                     Text(composer)
                                         .font(.title3)
                                         .foregroundStyle(.secondary)
@@ -256,9 +312,9 @@ struct ProgrammePieces: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel(Text("\(index + 1), \(entry.score?.title ?? "")"))
-                    .accessibilityAction(named: Text("Move Up")) { move(index, by: -1, count: entries.count) }
-                    .accessibilityAction(named: Text("Move Down")) { move(index, by: 1, count: entries.count) }
+                    .accessibilityLabel(Text("\(index + 1), \(row.title)"))
+                    .accessibilityAction(named: Text("Move Up")) { move(index, by: -1, count: rows.count) }
+                    .accessibilityAction(named: Text("Move Down")) { move(index, by: 1, count: rows.count) }
                 }
                 .onMove { source, destination in
                     programme.move(from: source, to: destination)
@@ -306,52 +362,51 @@ struct ProgrammePieces: View {
     }
 }
 
-/// Library pieces to add, ticked and added in one go, in the library's order.
+/// Library pieces to add, ticked and added in one go, grouped as the library groups
+/// them (other parts apart), with search.
 private struct AddPiecesSheet: View {
     let programme: Programme
     @Query(sort: [SortDescriptor(\Score.title, comparator: .localizedStandard)]) private var scores: [Score]
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(ReaderSettings.self) private var settings
+    @Environment(ImportCoordinator.self) private var importer
     @State private var chosen: Set<UUID> = []
+    @State private var search = ""
+    @State private var showOthers = false
+    @State private var choosingFiles = false
+    /// Worked out when the library, the part or the search changes.
+    @State private var grouping = LibraryGrouping()
+    @State private var byID: [UUID: Score] = [:]
+
+    private struct Key: Hashable {
+        var items: [String]
+        var ids: [UUID]
+        var myPart: Int
+        var search: String
+    }
 
     var body: some View {
         NavigationStack {
-            List(scores) { score in
-                let selected = chosen.contains(score.id)
-                Button {
-                    if selected { chosen.remove(score.id) } else { chosen.insert(score.id) }
-                } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(score.title).font(.title3.weight(.semibold))
-                            if let composer = score.composer, !composer.isEmpty {
-                                Text(composer).foregroundStyle(.secondary)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        if selected {
-                            Image(systemName: "checkmark")
-                                .font(.title3.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
-                                .accessibilityHidden(true)
-                        }
+            Group {
+                if scores.isEmpty {
+                    VStack(spacing: 20) {
+                        Text("The library is empty")
+                            .font(.title.weight(.semibold))
+                        Button("Add Music") { choosingFiles = true }
+                            .buttonStyle(.largeProminent)
                     }
-                    .air(.vertical, 6)
-                    .contentShape(Rectangle())
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .air(.all, 48)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    list
+                        .searchable(text: $search, prompt: Text("Title or Composer"))
                 }
-                .tint(.primary)
-                .accessibilityAddTraits(selected ? .isSelected : [])
             }
             .font(.title3)
-            .overlay {
-                if scores.isEmpty {
-                    Text("The library is empty. Add music there first.")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .air(.all, 48)
-                }
-            }
+            .background(Palette.ground)
             .navigationTitle("Add Pieces")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -368,5 +423,105 @@ private struct AddPiecesSheet: View {
             }
         }
         .presentationSizing(.page)
+        .task(id: Key(items: scores.map { $0.title + "|" + ($0.composer ?? "") }, ids: scores.map(\.id),
+                      myPart: settings.myPart, search: search)) {
+            let words = search.trimmingCharacters(in: .whitespacesAndNewlines)
+            let shown = scores.filter { score in
+                !score.isDeleted && (words.isEmpty || score.shownTitle.localizedStandardContains(words)
+                    || (score.composer?.localizedStandardContains(words) ?? false))
+            }
+            grouping = LibraryGrouping(shown.map { (id: $0.id, title: $0.shownTitle, composer: $0.composer) },
+                                       myPart: settings.myPart, sort: .title)
+            byID = Dictionary(shown.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+        // The sheet closes first: the music's own sheet opens over the app.
+        .fileImporter(isPresented: $choosingFiles, allowedContentTypes: UTType.musicFiles, allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
+            dismiss()
+            let settings = settings
+            Task { await importer.receive(urls, instruments: settings.instruments, myPart: settings.myPart, context: context) }
+        }
+    }
+
+    private var list: some View {
+        List {
+            if grouping.sections.isEmpty && grouping.others.isEmpty {
+                Text("Nothing found")
+                    .foregroundStyle(Palette.quiet)
+                    .air(.vertical, 8)
+            }
+            ForEach(grouping.sections, id: \.key) { section in
+                Section {
+                    ForEach(section.rows) { row in
+                        if let score = byID[row.id] { pieceRow(row, score: score) }
+                    }
+                } header: {
+                    if !section.key.isEmpty {
+                        Text(verbatim: section.key)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(Color(uiColor: .label))
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                }
+            }
+            if !grouping.others.isEmpty {
+                Section {
+                    if showOthers {
+                        ForEach(grouping.others) { row in
+                            if let score = byID[row.id] { pieceRow(row, score: score) }
+                        }
+                    }
+                } header: {
+                    Button {
+                        withAnimation { showOthers.toggle() }
+                    } label: {
+                        HStack(spacing: 12) {
+                            // Opens in place: a filled triangle, pointing in, down when open.
+                            DisclosureTriangle(expanded: showOthers)
+                            Text("Other Parts")
+                            Text(verbatim: "\(grouping.others.count)").foregroundStyle(.secondary)
+                        }
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color(uiColor: .label))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: String(AttributedString(localized: "Other Parts, ^[\(grouping.others.count) piece](inflect: true)").characters)))
+                    .accessibilityValue(Text(showOthers ? "Shown" : "Hidden"))
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    private func pieceRow(_ row: LibraryGrouping.Row, score: Score) -> some View {
+        let selected = chosen.contains(score.id)
+        return Button {
+            if selected { chosen.remove(score.id) } else { chosen.insert(score.id) }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(row.name).font(.title3.weight(.semibold))
+                    if let composer = score.composer, !composer.isEmpty {
+                        Text(composer).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let part = row.part {
+                    Text("Part \(part)").foregroundStyle(.secondary)
+                }
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Palette.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+            .air(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .tint(.primary)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

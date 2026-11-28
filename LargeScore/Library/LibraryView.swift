@@ -39,7 +39,8 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationStack {
-            LibraryGrid(sort: sort, search: search, layout: layout, selecting: $selecting, addMusic: { importer.choosingFiles = true })
+            LibraryGrid(sort: sort, search: search, layout: layout, selecting: $selecting,
+                        addMusic: { importer.choosingFiles = true }, clearSearch: { search = "" })
                 .background(Palette.ground)
                 .navigationTitle("Library")
                 .searchable(text: $search, prompt: Text("Title or Composer"))
@@ -68,10 +69,10 @@ struct LibraryView: View {
         }
         .fileImporter(isPresented: Bindable(importer).choosingFiles, allowedContentTypes: UTType.musicFiles, allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
-            Task { await importer.receive(urls, instruments: settings.instruments, context: context) }
+            Task { await importer.receive(urls, instruments: settings.instruments, myPart: settings.myPart, context: context) }
         }
         .dropDestination(for: DroppedMusic.self) { items, _ in
-            Task { await importer.receive(items.map(\.url), instruments: settings.instruments, context: context) }
+            Task { await importer.receive(items.map(\.url), instruments: settings.instruments, myPart: settings.myPart, context: context) }
             return !items.isEmpty
         }
     }
@@ -80,6 +81,7 @@ struct LibraryView: View {
 /// The cards, fetched sorted and filtered by the store rather than in the view.
 private struct LibraryGrid: View {
     let addMusic: () -> Void
+    let clearSearch: () -> Void
     let isSearching: Bool
     let sort: LibraryView.Sort
     let layout: LibraryView.Layout
@@ -87,9 +89,14 @@ private struct LibraryGrid: View {
     @State private var selection: Set<UUID> = []
     @State private var deletingMany = false
     @State private var showOthers = false
-    /// Letters and other parts, worked out when the library changes, not every redraw.
-    @State private var grouping = LibraryGrouping()
+    /// Letters, other parts, facts and lookups, worked out when the library changes,
+    /// not every redraw.
+    @State private var shelf = LibraryShelf()
+    private var grouping: LibraryGrouping { shelf.grouping }
+    @State private var gettingMusic = false
     @Query private var scores: [Score]
+    /// Wrong Note marks, only so the flag counts are worked out again when they change.
+    @Query private var flags: [Annotation]
     @Query(sort: \Programme.createdAt, order: .reverse) private var programmes: [Programme]
     @Environment(\.modelContext) private var context
     @Environment(ReaderSettings.self) private var settings
@@ -107,9 +114,13 @@ private struct LibraryGrid: View {
     @State private var transposing: Score?
     @State private var sizing: Piece?
     @State private var editingDetails: Score?
+    /// The programmes a piece being deleted leaves, read when Delete is chosen.
+    @State private var leaving: [String] = []
 
-    init(sort: LibraryView.Sort, search: String, layout: LibraryView.Layout, selecting: Binding<Bool>, addMusic: @escaping () -> Void) {
+    init(sort: LibraryView.Sort, search: String, layout: LibraryView.Layout, selecting: Binding<Bool>,
+         addMusic: @escaping () -> Void, clearSearch: @escaping () -> Void) {
         self.addMusic = addMusic
+        self.clearSearch = clearSearch
         self.sort = sort
         self.layout = layout
         _selecting = selecting
@@ -125,6 +136,8 @@ private struct LibraryGrid: View {
                 || (score.composer?.localizedStandardContains(words) ?? false)
         }
         _scores = Query(filter: filter, sort: order)
+        let wrongNote = FlaggedBars.kind
+        _flags = Query(filter: #Predicate<Annotation> { $0.kind == wrongNote })
     }
 
     var body: some View {
@@ -136,7 +149,7 @@ private struct LibraryGrid: View {
                 ScrollView {
                     emptyState.containerRelativeFrame(.vertical)
                 }
-                .refreshable { await folder.look(instruments: settings.instruments, context: context, importer: importer) }
+                .refreshable { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) }
             } else if layout == .list {
                 list
             } else {
@@ -150,15 +163,27 @@ private struct LibraryGrid: View {
                     .air(.vertical, 24)
                 }
                 // Pull down to look for new music now.
-                .refreshable { await folder.look(instruments: settings.instruments, context: context, importer: importer) }
+                .refreshable { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) }
             }
         }
-        .task(id: GroupingKey(items: scores.map { GroupingKey.Item(id: $0.id, title: $0.title, composer: $0.composer) },
-                              myPart: settings.myPart, sort: sort)) {
-            grouping = LibraryGrouping(scores.map { (id: $0.id, title: $0.title, composer: $0.composer) },
-                                       myPart: settings.myPart, sort: sort)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let problem = folder.problem { problemLine(problem) }
+        }
+        .task(id: shelfKey) {
+            shelf = LibraryShelf(scores: scores, programmes: programmes, myPart: settings.myPart, sort: sort,
+                                 ownSettings: settings.hasOwnSettings, flagged: FlaggedBars.counts(in: context))
         }
         .onChange(of: selecting) { _, now in if !now { selection = [] } }
+        .sheet(isPresented: $gettingMusic) {
+            NavigationStack {
+                GettingMusicView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { gettingMusic = false }
+                        }
+                    }
+            }
+        }
         .fullScreenCover(item: $open) { piece in
             ReaderView(piece: piece, backTitle: "Library")
         }
@@ -180,14 +205,18 @@ private struct LibraryGrid: View {
         .sheet(item: $editingDetails) { score in
             DetailsSheet(score: score)
         }
-        .confirmationDialog(Text("Delete \(deleting?.title ?? "")?"), isPresented: isPresent($deleting), titleVisibility: .visible) {
+        .confirmationDialog(Text("Delete \(deleting?.shownTitle ?? "")?"), isPresented: isPresent($deleting), titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
-                if let deleting { context.delete(deleting); try? context.save() }
+                if let deleting, !deleting.isDeleted {
+                    deleting.leaveProgrammes()
+                    context.delete(deleting)
+                    try? context.save()
+                }
             }
         } message: {
-            Text("The piece and your notes on it are removed from this iPad.")
+            Text(verbatim: DeletePromise.text(pieces: 1, leaving: leaving, syncing: !folder.librarySyncOff, mac: ThisDevice.isMac))
         }
-        .confirmationDialog(Text("Restore the previous version of \(restoring?.title ?? "")?"), isPresented: isPresent($restoring), titleVisibility: .visible) {
+        .confirmationDialog(Text("Restore the previous version of \(restoring?.shownTitle ?? "")?"), isPresented: isPresent($restoring), titleVisibility: .visible) {
             Button("Restore Previous Version") {
                 restoring?.restorePrevious()
                 try? context.save()
@@ -203,42 +232,73 @@ private struct LibraryGrid: View {
             try? context.save()
             open = score.piece
         } label: {
-            PieceCard(title: score.title, composer: score.composer, note: score.note, needsCheck: score.needsCheck,
-                      facts: facts(score))
+            PieceCard(title: score.shownTitle, composer: score.composer, note: score.note, needsCheck: score.needsCheck,
+                      flagged: shelf.flagged[score.id] ?? 0, facts: shelf.facts[score.id] ?? [],
+                      check: { comparing = score })
         }
         .buttonStyle(.plain)
         .contextMenu { menu(for: score) }
         #if targetEnvironment(macCatalyst)
         // Onto a programme in the sidebar.
         .draggable(score.id.uuidString) {
-            PieceCard(title: score.title, composer: score.composer).frame(width: 320)
+            PieceCard(title: score.shownTitle, composer: score.composer).frame(width: 320)
         }
         #endif
         .accessibilityAction(named: Text("Change Parts")) { changingPart = score }
-        .accessibilityAction(named: Text("Delete")) { deleting = score }
+        .accessibilityAction(named: Text("Delete")) { askToDelete(score) }
         .accessibilityAction(named: Text("Edit Details")) { editingDetails = score }
         .accessibilityAction(named: Text("Fix Notes")) { fixing = score }
         .accessibilityAction(named: Text("Transpose")) { transposing = score }
         .accessibilityAction(named: Text("Size for This Piece")) { sizing = score.piece }
-        .accessibilityAction(named: Text("Compare with PDF")) { if score.pdf != nil { comparing = score } }
+        .accessibilityAction(named: Text("Compare with PDF")) { if score.pdf != nil || score.needsCheck { comparing = score } }
     }
 
-    private func facts(_ score: Score) -> [PieceFacts.Fact] {
-        let programmes = (score.entries ?? []).compactMap { $0.programme?.name }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        // A file of one part says nothing by naming it: recognition programs call it
-        // "Voice", or take a word from the page ("Trio").
-        return PieceFacts.facts(PieceFacts.Input(
-            arranger: score.arranger, partName: score.partCount > 1 ? score.partName : "", barCount: score.barCount,
-            transposition: score.transposition?.description, programmes: programmes,
-            ownSettings: settings.hasOwnSettings(score.id.uuidString),
-            lastOpenedAt: score.lastOpenedAt, addedAt: score.addedAt))
+    private func askToDelete(_ score: Score) {
+        leaving = score.programmeNames
+        deleting = score
+    }
+
+    /// What the shelf is built from: a change in any of it builds it again.
+    private var shelfKey: LibraryShelf.Key {
+        LibraryShelf.Key(
+            items: scores.map {
+                LibraryShelf.Key.Item(id: $0.id, title: $0.title, composer: $0.composer, arranger: $0.arranger, changedAt: $0.changedAt,
+                                      lastOpenedAt: $0.lastOpenedAt, ownSettings: settings.hasOwnSettings($0.id.uuidString))
+            },
+            programmes: programmes.map { LibraryShelf.Key.Programme(name: $0.name, entries: $0.entries?.count ?? 0) },
+            flags: flags.map(\.persistentModelID),
+            myPart: settings.myPart, sort: sort)
+    }
+
+    /// One line at the top when music can't arrive as it should; it opens Getting Music.
+    private func problemLine(_ problem: MusicFolder.Problem) -> some View {
+        Button { gettingMusic = true } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: "exclamationmark.circle")
+                    .accessibilityHidden(true)
+                Text(verbatim: problem.line(mac: ThisDevice.isMac))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForwardChevron()
+            }
+            .font(.title3)
+            .foregroundStyle(Color(uiColor: .label))
+            .air(.horizontal, 24)
+            .air(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.card)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens Getting Music."))
     }
 
     /// One row a piece, grouped by first letter, with a strip of letters to jump by.
     /// Other parts of pieces whose own part is there wait, closed, at the end.
     private var list: some View {
-        let byID = Dictionary(scores.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let letters = grouping.sections.map(\.key).filter { !$0.isEmpty }
+        let byID = shelf.byID
+        let letters = shelf.letters
         return ScrollViewReader { proxy in
             List(selection: $selection) {
                 ForEach(grouping.sections, id: \.key) { section in
@@ -302,29 +362,40 @@ private struct LibraryGrid: View {
             .overlay(alignment: .trailing) {
                 if letters.count > 1, !selecting { letterStrip(letters, proxy: proxy) }
             }
-            .refreshable { await folder.look(instruments: settings.instruments, context: context, importer: importer) }
+            .refreshable { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) }
             .toolbar {
                 if selecting {
                     ToolbarItemGroup(placement: .bottomBar) {
-                        let all = Set(grouping.sections.flatMap { $0.rows.map(\.id) } + (showOthers ? grouping.others.map(\.id) : []))
+                        let all = showOthers ? shelf.allIDs : shelf.mainIDs
                         Button(selection.isSuperset(of: all) && !all.isEmpty ? "Deselect All" : "Select All") {
                             selection = selection.isSuperset(of: all) ? [] : all
                         }
                         Spacer()
-                        Button("Delete", role: .destructive) { deletingMany = true }
+                        Button("Delete", role: .destructive) {
+                            // The programmes they leave, read once, when asked.
+                            let chosen = scores.filter { selection.contains($0.id) }
+                            var seen = Set<String>()
+                            leaving = chosen.flatMap(\.programmeNames).filter { seen.insert($0).inserted }
+                                .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+                            deletingMany = true
+                        }
                             .disabled(selection.isEmpty)
                             .accessibilityValue(Text(verbatim: String(AttributedString(localized: "^[\(selection.count) piece](inflect: true)").characters)))
                             // Anchored to the button, so on iPad it points at what was tapped.
                             .confirmationDialog(Text(verbatim: String(AttributedString(localized: "Delete ^[\(selection.count) piece](inflect: true)?").characters)),
                                                 isPresented: $deletingMany, titleVisibility: .visible) {
                                 Button("Delete", role: .destructive) {
-                                    for score in scores where selection.contains(score.id) { context.delete(score) }
+                                    for score in scores where selection.contains(score.id) && !score.isDeleted {
+                                        score.leaveProgrammes()
+                                        context.delete(score)
+                                    }
                                     try? context.save()
                                     selection = []
                                     selecting = false
                                 }
                             } message: {
-                                Text("The pieces and your notes on them are removed from your library on every device.")
+                                Text(verbatim: DeletePromise.text(pieces: selection.count, leaving: leaving,
+                                                                  syncing: !folder.librarySyncOff, mac: ThisDevice.isMac))
                             }
                     }
                 }
@@ -349,12 +420,10 @@ private struct LibraryGrid: View {
                         .lineLimit(2)
                 }
                 if score.needsCheck {
-                    Text("Check against the PDF")
-                        .font(.headline)
-                        .foregroundStyle(Palette.onNotes)
-                        .padding(.horizontal, 12)
-                        .air(.vertical, 4)
-                        .background(Palette.notes, in: PillShape(radius: 14))
+                    CheckPill { comparing = score }
+                }
+                if let flagged = shelf.flagged[score.id], flagged > 0 {
+                    FlagLine(count: flagged)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -369,7 +438,7 @@ private struct LibraryGrid: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text("Edit Details")) { editingDetails = score }
         .accessibilityAction(named: Text("Fix Notes")) { fixing = score }
-        .accessibilityAction(named: Text("Delete")) { deleting = score }
+        .accessibilityAction(named: Text("Delete")) { askToDelete(score) }
     }
 
     /// The letters down the right edge: a tap jumps to that letter's first piece.
@@ -431,7 +500,7 @@ private struct LibraryGrid: View {
         if score.previousMusicXML != nil {
             Button("Restore Previous Version", systemImage: "clock.arrow.circlepath") { restoring = score }
         }
-        Button("Delete", systemImage: "trash", role: .destructive) { deleting = score }
+        Button("Delete", systemImage: "trash", role: .destructive) { askToDelete(score) }
     }
 
     @ViewBuilder
@@ -440,12 +509,14 @@ private struct LibraryGrid: View {
             if isSearching {
                 Text("Nothing found")
                     .font(.title.weight(.semibold))
+                Button("Clear Search", action: clearSearch)
+                    .buttonStyle(.large)
             } else {
                 Text("No music yet")
                     .font(.title.weight(.semibold))
-                Text("Add MusicXML files from Files, iCloud Drive or Google Drive, or send them to this iPad with AirDrop.")
+                Text("Music sent from Large Score Converter on a Mac appears here by itself. You can also add files from Files, or send them here with AirDrop.")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.quiet)
                 Button("Add Music", action: addMusic)
                     .buttonStyle(.largeProminent)
             }
@@ -698,8 +769,12 @@ struct PieceCard: View {
     let composer: String?
     var note: String = ""
     var needsCheck = false
+    /// Bars flagged as wrong in the reader, waiting to be fixed.
+    var flagged = 0
     /// The rest of what's known, a line each; heard as More Content.
     var facts: [PieceFacts.Fact] = []
+    /// Opens Compare from the "Check against the PDF" pill.
+    var check: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -713,13 +788,11 @@ struct PieceCard: View {
             }
             if needsCheck {
                 // Converted from a PDF by a recognition program and not checked yet.
-                Text("Check against the PDF")
-                    .font(.headline)
-                    .foregroundStyle(Palette.onNotes)
-                    .padding(.horizontal, 12)
-                    .air(.vertical, 4)
-                    .background(Palette.notes, in: PillShape(radius: 14))
+                CheckPill(action: check ?? {})
                     .padding(.top, 4)
+            }
+            if flagged > 0 {
+                FlagLine(count: flagged)
             }
             if !note.isEmpty {
                 Text(note)
@@ -749,6 +822,80 @@ struct PieceCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .modifier(FactContent(facts: facts))
+        .accessibilityActions {
+            if needsCheck, let check {
+                Button("Check against the PDF", action: check)
+            }
+        }
+    }
+}
+
+/// "Check against the PDF": the music was read from a PDF by a program and may hold
+/// mistakes. A tap opens Compare, which shows the PDF beside the music (or says why
+/// there's none).
+struct CheckPill: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text("Check against the PDF")
+                .font(.headline)
+                .foregroundStyle(Palette.onNotes)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12 + PillShape.roundEnd(14))
+                .air(.vertical, 4)
+                .background(Palette.notes, in: PillShape(radius: 14))
+                .contentShape(PillShape(radius: 14))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(Text("The music was read from a PDF by a program and may have mistakes. Opens the PDF beside it."))
+    }
+}
+
+/// "3 bars to fix": bars flagged as wrong in the reader.
+struct FlagLine: View {
+    let count: Int
+
+    var body: some View {
+        Text(verbatim: String(AttributedString(localized: "^[\(count) bar](inflect: true) to fix").characters))
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.notes)
+    }
+}
+
+/// What a delete confirmation promises: where the pieces go from, and which
+/// programmes they leave. One promise, true for how the library is kept.
+nonisolated enum DeletePromise {
+    static func text(pieces: Int, leaving programmes: [String], syncing: Bool, mac: Bool) -> String {
+        let one = pieces <= 1
+        let removed: String = switch (one, syncing, mac) {
+        case (true, true, _): String(localized: "The piece and your notes on it are removed from your library on every device.")
+        case (true, false, false): String(localized: "The piece and your notes on it are removed from this iPad.")
+        case (true, false, true): String(localized: "The piece and your notes on it are removed from this Mac.")
+        case (false, true, _): String(localized: "The pieces and your notes on them are removed from your library on every device.")
+        case (false, false, false): String(localized: "The pieces and your notes on them are removed from this iPad.")
+        case (false, false, true): String(localized: "The pieces and your notes on them are removed from this Mac.")
+        }
+        guard !programmes.isEmpty else { return removed }
+        let list = programmes.formatted(.list(type: .and))
+        let leaves = one ? String(localized: "It also leaves \(list).") : String(localized: "They also leave \(list).")
+        return removed + " " + leaves
+    }
+}
+
+extension MusicFolder.Problem {
+    /// The Library's one line.
+    func line(mac: Bool) -> String {
+        switch self {
+        case .iCloudOff:
+            mac ? String(localized: "iCloud is off, so this library is only on this Mac. Turn on iCloud in System Settings to see it on your other devices.")
+                : String(localized: "iCloud is off, so this library is only on this iPad. Turn on iCloud in Settings to see it on your other devices.")
+        case .folderMissing(let name):
+            String(localized: "The folder \(name) can't be found. Choose it again in Getting Music.")
+        case .waiting(let count):
+            String(AttributedString(localized: "^[\(count) file](inflect: true) waiting for you to choose a part.").characters)
+        }
     }
 }
 
@@ -800,17 +947,70 @@ struct EmptyTab: View {
     }
 }
 
-/// What the library's list is built from: changes in a piece's title or composer, the
-/// player's part, or the sort make a new grouping.
-private struct GroupingKey: Hashable {
-    struct Item: Hashable {
-        var id: UUID
-        var title: String
-        var composer: String?
+/// Everything the library shows that takes work: the grouping, each piece's facts and
+/// flags, and lookups by id. Built when the library changes, never in a redraw.
+struct LibraryShelf {
+    /// What the shelf is built from.
+    struct Key: Hashable {
+        struct Item: Hashable {
+            var id: UUID
+            var title: String
+            var composer: String?
+            var arranger: String?
+            var changedAt: Date
+            var lastOpenedAt: Date?
+            var ownSettings: Bool
+        }
+        struct Programme: Hashable {
+            var name: String
+            var entries: Int
+        }
+        var items: [Item]
+        var programmes: [Programme]
+        var flags: [PersistentIdentifier]
+        var myPart: Int
+        var sort: LibraryView.Sort
     }
-    var items: [Item]
-    var myPart: Int
-    var sort: LibraryView.Sort
+
+    var grouping = LibraryGrouping()
+    var byID: [UUID: Score] = [:]
+    var facts: [UUID: [PieceFacts.Fact]] = [:]
+    var flagged: [UUID: Int] = [:]
+    var letters: [String] = []
+    /// For Select All: the pieces shown, without and with Other Parts.
+    var mainIDs: Set<UUID> = []
+    var allIDs: Set<UUID> = []
+
+    init() {}
+
+    init(scores: [Score], programmes: [Programme], myPart: Int, sort: LibraryView.Sort, ownSettings: (String) -> Bool,
+         flagged counts: [UUID: Int]) {
+        let live = scores.filter { !$0.isDeleted }
+        grouping = LibraryGrouping(live.map { (id: $0.id, title: $0.shownTitle, composer: $0.composer) }, myPart: myPart, sort: sort)
+        byID = Dictionary(live.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        letters = grouping.sections.map(\.key).filter { !$0.isEmpty }
+        mainIDs = Set(grouping.sections.flatMap { $0.rows.map(\.id) })
+        allIDs = mainIDs.union(grouping.others.map(\.id))
+        // Which programmes each piece is in, from the few programmes rather than from
+        // every piece's entries.
+        var inProgrammes: [UUID: [String]] = [:]
+        for programme in programmes where !programme.isDeleted {
+            for entry in programme.entries ?? [] {
+                if let id = entry.score?.id { inProgrammes[id, default: []].append(programme.name) }
+            }
+        }
+        for score in live {
+            let names = (inProgrammes[score.id] ?? []).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            // A file of one part says nothing by naming it: recognition programs call it
+            // "Voice", or take a word from the page ("Trio").
+            facts[score.id] = PieceFacts.facts(PieceFacts.Input(
+                arranger: score.arranger, partName: score.partCount > 1 ? score.partName : "", barCount: score.barCount,
+                transposition: score.transposition?.description, programmes: names,
+                ownSettings: ownSettings(score.id.uuidString),
+                lastOpenedAt: score.lastOpenedAt, addedAt: score.addedAt))
+            if let count = counts[score.id], count > 0 { flagged[score.id] = count }
+        }
+    }
 }
 
 /// The library's sections: by first letter of the name (by composer when sorted so),

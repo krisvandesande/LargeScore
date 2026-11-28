@@ -4,13 +4,31 @@
 # Checks the download against the checksum GitHub publishes, agrees to the disk
 # image's licence screen (the AGPL itself), and copies the app to
 # vendor/audiveris/Audiveris.app (gitignored). scripts/release-converter.sh puts it
-# in the app and signs it.
+# in the app and signs it. Also fetches Tesseract's English data (the same file and
+# checksum as scripts/macpro/install.sh) into vendor/tessdata: without it Audiveris
+# reads no words (tempo, section names, rehearsal marks).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="${AUDIVERIS_VERSION:-5.11.0}"
 ASSET="Audiveris-$VERSION-macosx-x86_64.dmg"
 work=vendor/audiveris-download
 mkdir -p "$work"
+
+ENG_SHA=daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047
+eng=vendor/tessdata/eng.traineddata
+mkdir -p vendor/tessdata
+if [ "$(shasum -a 256 "$eng" 2>/dev/null | cut -d' ' -f1)" != "$ENG_SHA" ]; then
+  curl -fsSL -o "$eng.part" https://github.com/tesseract-ocr/tessdata/raw/main/eng.traineddata
+  if [ "$(shasum -a 256 "$eng.part" | cut -d' ' -f1)" != "$ENG_SHA" ]; then
+    rm -f "$eng.part"
+    echo "error: checksum mismatch for eng.traineddata" >&2
+    exit 1
+  fi
+  mv "$eng.part" "$eng"
+fi
+echo "Tesseract English data in vendor/tessdata"
+[ -d vendor/audiveris/Audiveris.app ] && [ "$(cat vendor/audiveris/VERSION 2>/dev/null)" = "$VERSION" ] && [ "${1:-}" != "--again" ] && {
+  echo "Audiveris $VERSION already in vendor/audiveris"; exit 0; }
 
 read -r url digest < <(gh api "repos/Audiveris/audiveris/releases/tags/$VERSION" \
   --jq ".assets[] | select(.name==\"$ASSET\") | \"\(.browser_download_url) \(.digest)\"")

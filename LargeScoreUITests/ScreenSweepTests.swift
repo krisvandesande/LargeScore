@@ -99,6 +99,20 @@ final class ScreenSweepTests: XCTestCase {
                 XCTAssertTrue(app.staticTexts["Choose the line thickness"].waitForExistence(timeout: 5))
                 sleep(1)
                 shot(app, "03-lines", variant: variant)
+                app.buttons["Continue"].tap()
+                XCTAssertTrue(app.staticTexts["Where your music comes from"].waitForExistence(timeout: 5))
+                shot(app, "035-music", variant: variant)
+                if !dark { audit(app, "onboarding-music-\(sizeName)") }
+                app.buttons["Continue"].tap()
+                XCTAssertTrue(app.staticTexts["Turn pages with a pedal"].waitForExistence(timeout: 5))
+                // The page turns when a pedal's key arrives.
+                app.typeKey(XCUIKeyboardKey.rightArrow, modifierFlags: [])
+                sleep(1)
+                shot(app, "036-pedal", variant: variant)
+                if !dark { audit(app, "onboarding-pedal-\(sizeName)") }
+                let trial = app.descendants(matching: .any)["Trial page"].firstMatch
+                XCTAssertEqual(trial.value as? String, "Page 2")
+                XCTAssertTrue(app.buttons["Start"].exists)
                 app.buttons["Start"].tap()
                 XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
                 app.terminate()
@@ -142,6 +156,17 @@ final class ScreenSweepTests: XCTestCase {
                 XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
                 shot(app, "13-settings", variant: variant)
                 if !dark { audit(app, "settings-\(sizeName)") }
+                app.buttons["Getting Music"].firstMatch.tap()
+                XCTAssertTrue(app.navigationBars["Getting Music"].waitForExistence(timeout: 5))
+                sleep(1)
+                shot(app, "135-getting-music", variant: variant)
+                if !dark { audit(app, "getting-music-\(sizeName)") }
+                app.navigationBars.buttons.firstMatch.tap()
+                scrollToFind(app.buttons["Turn Pages with a Pedal"].firstMatch, in: app)
+                app.buttons["Turn Pages with a Pedal"].firstMatch.tap()
+                sleep(1)
+                shot(app, "136-pedal-settings", variant: variant)
+                app.navigationBars.buttons.firstMatch.tap()
                 scrollToFind(app.buttons["About"].firstMatch, in: app)
                 app.buttons["About"].firstMatch.tap()
                 shot(app, "14-about", variant: variant)
@@ -187,6 +212,34 @@ final class ScreenSweepTests: XCTestCase {
                 app.terminate()
             }
         }
+    }
+
+    /// The Library's line when iCloud is off, and Getting Music behind it; a search
+    /// that finds nothing, and Clear Search.
+    func testICloudOffAndSearch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-resetSettings", "-skipOnboarding", "-simulateICloudOff",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"]
+        app.launch()
+        let line = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "iCloud is off")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        shot(app, "15-library-icloud-off", variant: "standard-light")
+        line.tap()
+        XCTAssertTrue(app.navigationBars["Getting Music"].waitForExistence(timeout: 5))
+        shot(app, "16-getting-music-icloud-off", variant: "standard-light")
+        audit(app, "getting-music-icloud-off")
+        app.buttons["Done"].firstMatch.tap()
+        app.terminate()
+
+        let library = launchWithLibrary()
+        let search = library.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("zzzz")
+        XCTAssertTrue(library.staticTexts["Nothing found"].waitForExistence(timeout: 5))
+        shot(library, "17-nothing-found", variant: "standard-light")
+        library.buttons["Clear Search"].tap()
+        XCTAssertTrue(card(library).waitForExistence(timeout: 5))
     }
 
     func testHalfPageTurn() {

@@ -7,6 +7,10 @@ import CoreText
 /// in words by the fix panel.
 struct MusicPane: View {
     @ObservedObject var model: FixModel
+    /// The keyboard and the zoom, shared with the zoom bar and the proofreader.
+    @ObservedObject var focus = MusicFocus()
+    /// Converts the PDF again, for music that can't be shown at all.
+    var convertAgain: (() -> Void)?
     @State private var pages: [SVGScene] = []
     @State private var failed = false
     @State private var drag: NoteDrag?
@@ -20,9 +24,18 @@ struct MusicPane: View {
                 ScrollView {
                     VStack(spacing: 16) {
                         if failed {
-                            Text("This music couldn't be shown.")
-                                .font(.body)
-                                .padding(40)
+                            VStack(spacing: 14) {
+                                Text("This music couldn't be shown. Convert the PDF again, or add a clearer scan of it.")
+                                    .font(.body)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let convertAgain {
+                                    Button("Convert Again", action: convertAgain)
+                                        .controlSize(.large)
+                                }
+                            }
+                            .frame(maxWidth: 420)
+                            .padding(40)
                         }
                         ForEach(pages.indices, id: \.self) { index in
                             page(pages[index], width: width)
@@ -33,8 +46,11 @@ struct MusicPane: View {
                 // The proofreader asks for a bar: it is scrolled to the middle.
                 .onChange(of: model.revealBar) { bar in
                     guard let bar else { return }
+                    // The proofreader's bar to the middle; a bar reached with the arrow
+                    // keys only into view, so the page doesn't jump at every bar.
+                    let anchor: UnitPoint? = model.revealCentred ? .center : nil
                     DispatchQueue.main.async {
-                        withAnimation(.easeInOut(duration: 0.3)) { scroller.scrollTo(Self.revealID(bar), anchor: .center) }
+                        withAnimation(.easeInOut(duration: 0.3)) { scroller.scrollTo(Self.revealID(bar), anchor: anchor) }
                     }
                 }
                 .onChange(of: pages.count) { _ in
@@ -43,8 +59,18 @@ struct MusicPane: View {
                 }
             }
             .background(Color(nsColor: .underPageBackgroundColor))
-            .task(id: EngraveKey(version: model.version, width: Int(width))) {
-                await engrave(width: width)
+            // The keyboard's view, over the music but letting clicks through; outlined
+            // while it has the keyboard.
+            .overlay(MusicKeyView(model: model, focus: focus))
+            .overlay(
+                RoundedRectangle(cornerRadius: 3)
+                    .stroke(Color(nsColor: .keyboardFocusIndicatorColor), lineWidth: 3)
+                    .opacity(focus.focused ? 1 : 0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            )
+            .task(id: EngraveKey(version: model.version, width: Int(width), staff: Int(focus.staffHeight))) {
+                await engrave(width: width, staffHeight: focus.staffHeight)
             }
         }
     }
@@ -72,9 +98,8 @@ struct MusicPane: View {
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { pitchDragChanged($0, in: scene, size: size) }
                 .onEnded { pitchDragEnded($0, in: scene, size: size) })
-            .accessibilityElement()
-            .accessibilityLabel(Text("Music"))
-            .accessibilityHint(Text("Click a note or a bar to fix it. Drag a note up or down to change its pitch."))
+            // VoiceOver reaches the music through the keyboard's view over it.
+            .accessibilityHidden(true)
 
             // A mark to scroll to, on the selected bar.
             if let bar = model.selectedBar, let index = scene.measureIDs.firstIndex(of: bar), scene.measures.indices.contains(index) {
@@ -112,6 +137,7 @@ struct MusicPane: View {
     private func pitchDragChanged(_ value: DragGesture.Value, in scene: SVGScene, size: CGSize) {
         if !pressed {
             pressed = true
+            focus.take()
             let unit = unitPoint(value.startLocation, in: scene, size: size)
             let reach = 12 / PageDrawing.scale(of: scene, in: size)
             if let note = scene.note(at: unit, reach: reach) {
@@ -174,7 +200,7 @@ struct MusicPane: View {
         }
         if let label = drag?.label {
             Text(label)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.title3.weight(.semibold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -225,6 +251,7 @@ struct MusicPane: View {
     }
 
     private func select(at point: CGPoint, in scene: SVGScene, size: CGSize) {
+        focus.take()
         let unit = unitPoint(point, in: scene, size: size)
         let reach = 12 / PageDrawing.scale(of: scene, in: size)
         if let note = scene.note(at: unit, reach: reach) {
@@ -236,14 +263,14 @@ struct MusicPane: View {
         }
     }
 
-    private func engrave(width: CGFloat) async {
+    private func engrave(width: CGFloat, staffHeight: CGFloat) async {
         // One part is shown without its name before every line, as on the iPad.
         let full = model.xml
         let parts = PartSplitter.parts(in: full)
         let xml = parts.count == 1 ? PartSplitter.keeping(partIDs: [parts[0].id], in: full) ?? full : full
         // A Mac screen is read closer than a music stand: a little smaller than the iPad's
         // standard size, with the page as wide as the pane.
-        let request = LayoutRequest(pageSize: CGSize(width: width, height: width * 1.3), staffHeight: 56)
+        let request = LayoutRequest(pageSize: CGSize(width: width, height: width * 1.3), staffHeight: staffHeight)
         do {
             let score = try await engraver.engrave(musicXML: xml, request: request)
             guard !Task.isCancelled else { return }
@@ -258,6 +285,7 @@ struct MusicPane: View {
     private struct EngraveKey: Hashable {
         var version: Date
         var width: Int
+        var staff: Int
     }
 }
 
@@ -351,9 +379,9 @@ private struct LengthHandle: View {
 /// the same changes as the inspector, where the eye already is.
 private struct NoteBar: View {
     @ObservedObject var model: FixModel
-    static let height: CGFloat = 32
+    static let height: CGFloat = 36
 
-    static func halfWidth(rest: Bool) -> CGFloat { rest ? 100 : 160 }
+    static func halfWidth(rest: Bool) -> CGFloat { rest ? 90 : 145 }
 
     var body: some View {
         HStack(spacing: 2) {
@@ -379,8 +407,8 @@ private struct NoteBar: View {
     private func symbol(_ glyph: String, name: LocalizedStringKey, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(glyph)
-                .font(.system(size: 17))
-                .frame(width: 30, height: 24)
+                .font(.system(size: 22))
+                .frame(width: 32, height: 28)
                 .background(RoundedRectangle(cornerRadius: 5).fill(on ? Color.accentColor.opacity(0.2) : Color.clear))
                 .contentShape(Rectangle())
         }
@@ -393,13 +421,14 @@ private struct NoteBar: View {
     private func word(_ title: LocalizedStringKey, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 13))
+                .font(.title3)
                 .padding(.horizontal, 8)
-                .frame(height: 24)
+                .frame(height: 28)
                 .background(RoundedRectangle(cornerRadius: 5).fill(on ? Color.accentColor.opacity(0.2) : Color.clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+        .help(Text(title))
     }
 }

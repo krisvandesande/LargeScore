@@ -13,8 +13,8 @@ struct QuickSettings: View {
     private var count: Int { ReaderSettings.staffHeights.count }
 
     var body: some View {
-        // Opens on this piece when it already has settings of its own.
-        let scope = scope ?? (settings.hasOwnSettings(pieceID) ? .piece : .all)
+        // Opens on this piece: a change made from the stand is most often for it alone.
+        let scope = scope ?? .piece
         NavigationStack {
             Form {
                 Section {
@@ -77,7 +77,7 @@ struct QuickSettings: View {
                         Text("Bold").tag(true)
                     }
                     let colour = colourBinding(scope)
-                    FittingPicker(String(localized: "Color Mode"), value: String(localized: colour.wrappedValue.title), selection: colour) {
+                    FittingPicker(String(localized: "Colour"), value: String(localized: colour.wrappedValue.title), selection: colour) {
                         ForEach(ReaderSettings.PageColour.allCases) { colour in
                             Text(colour.title).tag(colour)
                         }
@@ -88,14 +88,24 @@ struct QuickSettings: View {
                         Text("Scroll").tag(true)
                         Text("Jump").tag(false)
                     }
-                    Toggle("Half-Page Turns", isOn: bool(.halfPageTurns, scope))
-                    Toggle("Mark the First Bar", isOn: bool(.markFirstBar, scope))
-                    Toggle("Repeats in Playing Order", isOn: bool(.playingOrder, scope))
-                    Toggle("Key Reminders", isOn: bool(.keyReminders, scope))
                 } footer: {
                     if scope == .all, settings.hasOwnSettings(pieceID) {
                         Text("This piece keeps its own settings.").formNote()
                     }
+                }
+                Section {
+                    Toggle("Half-Page Turns", isOn: bool(.halfPageTurns, scope))
+                    Toggle("Mark the First Bar", isOn: bool(.markFirstBar, scope))
+                } footer: {
+                    Text("Half-page turns show the top of the next page first. The first bar is tinted for a moment after each turn.")
+                        .formNote()
+                }
+                Section {
+                    Toggle("Repeats in Playing Order", isOn: bool(.playingOrder, scope))
+                    Toggle("Key Reminders", isOn: bool(.keyReminders, scope))
+                } footer: {
+                    Text("Repeated bars are printed again where they're played. Key reminders print the key's sharps and flats on the notes.")
+                        .formNote()
                 }
                 if settings.hasOwnSettings(pieceID) {
                     Section {
@@ -108,7 +118,7 @@ struct QuickSettings: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         // Tall enough for what shows, with no empty room under the last row.
-        .frame(idealWidth: 520, idealHeight: 870 + (settings.hasOwnSettings(pieceID) ? (scope == .all ? 126 : 86) : 0))
+        .frame(idealWidth: 520, idealHeight: 1050 + (settings.hasOwnSettings(pieceID) ? (scope == .all ? 126 : 86) : 0))
         // Solid: the music showing through the glass makes the words hard to read.
         .presentationBackground(Color(.systemGroupedBackground))
     }

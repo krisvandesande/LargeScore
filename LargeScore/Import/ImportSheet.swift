@@ -6,28 +6,38 @@ import SwiftData
 struct ImportSheet: View {
     @Bindable var session: ImportSession
     @Environment(\.modelContext) private var context
+    @Environment(MusicFolder.self) private var folder
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             Group {
                 if session.candidates.count == 1 && session.failures.isEmpty {
-                    ImportDetail(candidate: $session.candidates[0])
+                    ImportDetail(candidate: $session.candidates[0], intro: intro)
                 } else {
                     list
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(addTitle) {
-                        session.apply(to: context)
-                        dismiss()
+                if session.onlyFailures {
+                    // Nothing can be added: the sheet only says why.
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                            .fontWeight(.semibold)
                     }
-                    .disabled(!session.isReady)
-                    .fontWeight(.semibold)
+                } else {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(addTitle) {
+                            session.apply(to: context)
+                            folder.settled(session.candidates.map(\.file.fileName))
+                            dismiss()
+                        }
+                        .disabled(!session.isReady)
+                        .fontWeight(.semibold)
+                    }
                 }
             }
         }
@@ -40,21 +50,35 @@ struct ImportSheet: View {
         return count == 1 ? "Add" : "Add \(count) Pieces"
     }
 
+    /// Why a sheet that opened by itself is here.
+    private var intro: LocalizedStringResource? {
+        switch session.origin {
+        case .picked: nil
+        case .largeScoreFolder:
+            session.onlyFailures ? "Music arrived in the Large Score folder that can't be added."
+                : "New music arrived in the Large Score folder. Choose the part you play."
+        case .folder(let name):
+            session.onlyFailures ? "Music arrived in the folder \(name) that can't be added."
+                : "New music arrived in the folder \(name). Choose the part you play."
+        }
+    }
+
     private var list: some View {
         List {
+            if let intro {
+                Section {
+                    Text(intro)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .air(.vertical, 4)
+                }
+            }
             if !session.candidates.isEmpty {
                 Section {
                     ForEach($session.candidates) { $candidate in
                         NavigationLink {
-                            ImportDetail(candidate: $candidate)
+                            ImportDetail(candidate: $candidate, intro: nil)
                         } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(candidate.title)
-                                    .font(.title3.weight(.semibold))
-                                Text(candidate.parts.isEmpty ? String(localized: "Choose a part") : candidate.parts.map(\.name).joined(separator: ", "))
-                                    .foregroundStyle(candidate.parts.isEmpty ? Palette.accent : .secondary)
-                            }
-                            .air(.vertical, 6)
+                            ImportRow(candidate: candidate)
                         }
                     }
                 }
@@ -64,13 +88,13 @@ struct ImportSheet: View {
                     ForEach(session.failures) { failure in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(verbatim: failure.fileName).font(.title3.weight(.semibold))
-                            Text(failure.reason.message).foregroundStyle(.secondary)
+                            Text("Not added: \(String(localized: failure.reason.message))")
+                                .foregroundStyle(Palette.quiet)
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityElement(children: .combine)
                         .air(.vertical, 6)
                     }
-                } header: {
-                    Text("Not Added").formHeading()
                 }
             }
         }
@@ -78,11 +102,48 @@ struct ImportSheet: View {
     }
 }
 
+/// A file in the list: its title, what adding it will do, and the part it shows.
+private struct ImportRow: View {
+    let candidate: ImportSession.Candidate
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: PieceTitle.shown(candidate.title))
+                .font(.title3.weight(.semibold))
+            switch candidate.outcome {
+            case .choosePart:
+                Text("Choose a part").foregroundStyle(Palette.accent)
+            case .replaces(let title):
+                Text("Replaces the music of \(title)").foregroundStyle(Palette.quiet)
+            case .new:
+                Text("New").foregroundStyle(Palette.quiet)
+            }
+            if !candidate.parts.isEmpty {
+                Text(verbatim: candidate.parts.map(\.name).joined(separator: ", ")).foregroundStyle(Palette.quiet)
+                if let pick = candidate.pick {
+                    Text(verbatim: pick.text).foregroundStyle(Palette.quiet)
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .air(.vertical, 6)
+    }
+}
+
 struct ImportDetail: View {
     @Binding var candidate: ImportSession.Candidate
+    /// Why a sheet that opened by itself is here.
+    var intro: LocalizedStringResource? = nil
 
     var body: some View {
         Form {
+            if let intro {
+                Section {
+                    Text(intro)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .air(.vertical, 4)
+                }
+            }
             Section {
                 field("Title", text: $candidate.title, prompt: nil)
                 field("Composer", text: $candidate.composer, prompt: "Optional")
@@ -92,7 +153,7 @@ struct ImportDetail: View {
                     choice(Text("Replace the Music"), selected: candidate.replace) { candidate.replace = true }
                     choice(Text("Add as a New Piece"), selected: !candidate.replace) { candidate.replace = false }
                 } header: {
-                    Text("\(existing.title) is already in the library").formHeading()
+                    Text("\(PieceTitle.shown(existing.title)) is already in the library").formHeading()
                 } footer: {
                     if candidate.replace {
                         VStack(alignment: .leading, spacing: 8) {
@@ -112,14 +173,22 @@ struct ImportDetail: View {
                     let chosen = candidate.parts.contains { $0.id == part.id }
                     choice(Text(verbatim: part.name.isEmpty ? part.id : part.name), selected: chosen) {
                         candidate.parts = PartPicking.toggle(part, in: candidate.parts, order: candidate.file.parts)
+                        // Chosen by the person now, not picked for them.
+                        candidate.pick = nil
                     }
                 }
             } header: {
                 Text("Parts").formHeading()
             } footer: {
-                if candidate.file.parts.count > 1 {
-                    Text("Choose more than one to read several lines together.").formNote()
+                VStack(alignment: .leading, spacing: 8) {
+                    if let pick = candidate.pick, !candidate.parts.isEmpty {
+                        Text(verbatim: pick.text + ".")
+                    }
+                    if candidate.file.parts.count > 1 {
+                        Text("Choose more than one to read several lines together.")
+                    }
                 }
+                .formNote()
             }
             if !candidate.parts.isEmpty {
                 Section {
