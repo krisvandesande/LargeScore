@@ -21,7 +21,7 @@ T = {
 }
 
 
-def page(lang, path, other_path, title, description, body):
+def page(lang, path, other_path, title, description, body, wide=False):
     t = T[lang]
     other_lang = "nl" if lang == "en" else "en"
     en_path = path if lang == "en" else other_path
@@ -31,6 +31,8 @@ def page(lang, path, other_path, title, description, body):
         for href, name in NAV[lang]
     )
     home = NAV[lang][0][0]
+    main_open = '<main id="main" class="home-page">' if wide else '<main id="main">\n  <div class="wrap">'
+    main_close = '</main>' if wide else '  </div>\n</main>'
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -56,7 +58,7 @@ def page(lang, path, other_path, title, description, body):
 <body>
 <a class="skip" href="#main">{t["skip"]}</a>
 <header class="site-header">
-  <div class="wrap">
+  <div class="wide bar">
     <a class="home" href="{home}"><img src="/icon-96.png" width="48" height="48" alt="">Large Score</a>
     <nav aria-label="{t["pages"]}">
       <ul>
@@ -66,13 +68,11 @@ def page(lang, path, other_path, title, description, body):
     </nav>
   </div>
 </header>
-<main id="main">
-  <div class="wrap">
+{main_open}
 {body}
-  </div>
-</main>
+{main_close}
 <footer class="site-footer">
-  <div class="wrap">
+  <div class="wide">
     <ul>
       <li><a href="{"/privacy/" if lang == "en" else "/nl/privacy/"}">{t["privacy"]}</a></li>
       <li><a href="{GITHUB}">{t["source"]}</a></li>
@@ -93,81 +93,189 @@ def shot(comment):
 
 # ---------------------------------------------------------------- Home
 
-HOME_EN = f"""
-<h1>Large Score</h1>
-<p class="lede">Sheet music at your own size, on iPad and Mac.</p>
+HOME_TEXT = {
+"en": dict(
+  h1="Sheet music at your own size",
+  lede="Large Score shows only your part, as large as your eyes need, with as few bars a line as that takes.",
+  status="Coming to the App Store.",
+  devices="For the 11-inch and 13-inch iPad, and the Mac.",
+  badge='App Store badge goes here once the app is released: <a href="https://apps.apple.com/app/id6837723299"><img src="/app-store-badge.svg" alt="Download on the App Store" width="160" height="54"></a>',
+  printed="As printed on A4",
+  printed_alt="A part printed on an A4 page: three lines of small music, six bars a line.",
+  large="In Large Score",
+  large_alt="The same part in Large Score: large, bold music, two bars a line.",
+  story_h="Made for one musician",
+  story="Large Score is made to keep you performing music as long as you want to, even if your eyesight goes bad. We created this app for my grandfather, who in his nineties is still a passionate musician. His eyesight might be going, but his spirit isn't, so we built Large Score. This app takes MusicXML files and resizes them live, matched to your instrument. You can scale your bars up or down, which enables you to keep playing as long as possible.",
+  size_h="A size chosen by looking",
+  size="Choose the size by looking at real music in your own clef. Make the lines and note heads bolder. Each page is filled before you turn, and at the largest sizes the part reads as one line, a screen at a time.",
+  size_alt="The same two bars at three sizes.",
+  keys_h="Key reminders",
+  keys="The key's sharps and flats can be printed on every note they apply to, so you never have to keep the key in your head.",
+  keys_off="As written", keys_off_alt="Two bars in F major as written: the B has no flat of its own.",
+  keys_on="With key reminders", keys_on_alt="The same two bars with key reminders: the B is printed with its flat.",
+  colours_h="Three ways to read",
+  colours="Black on white, white on black, or yellow on black, for the light on the stage and the eyes that read it.",
+  m1="Black on white", m2="White on black", m3="Yellow on black",
+  more_h="And on the stand",
+  more=[
+    ("Only your part", "Choose the part you play, or several parts to read together."),
+    ("Pages turn with a pedal", "A tap, a swipe or a Bluetooth page-turn pedal. A half-page turn shows the top of the next page first."),
+    ("Go to a bar or letter", "When the conductor says “from letter C”, tap Go To and then C. Bars are numbered as printed."),
+    ("Programmes", "The pieces for a rehearsal or concert in order. Turning past the last page goes straight on to the next piece."),
+    ("Notes on the music", "Write with Apple Pencil, or add breath marks, fermatas and fingerings. Mark a wrong note so it can be fixed."),
+    ("Repeats in playing order", "Repeated bars are printed again where they're played, with D.C., D.S. and Coda followed, so pages only turn forward."),
+    ("A part for another instrument", "Large Score moves it to your key and clef."),
+    ("Note names your way", "C D E or Do Re Mi, wherever notes are named."),
+  ],
+  band_h="Only have a PDF?",
+  band="<strong>Large Score Converter</strong> reads a PDF of printed music on a Mac, shows it beside the PDF so you can fix what it read wrong, and sends it to your iPad.",
+  band_button="About Large Score Converter",
+  conv_href="/converter/",
+  need_h="What you need",
+  need='''    <p>A MusicXML file of the piece: MuseScore, Sibelius, Dorico and Finale all export it. Or a PDF and a Mac for Large Score Converter.</p>
+    <p>An 11-inch or 13-inch iPad with iPadOS 26 or later, or a Mac with macOS 26 or later. Your library, programmes and notes reach your other devices through your own iCloud.</p>
+    <p>Works with Voice Control and larger text. In English and Dutch.</p>
+    <p>Large Score is open source, and its music is engraved with Verovio. <a href="/help/">Help with Large Score</a></p>''',
+),
+"nl": dict(
+  h1="Bladmuziek op je eigen grootte",
+  lede="Large Score toont alleen je eigen partij, zo groot als je ogen nodig hebben, met zo weinig maten per regel als daarvoor nodig is.",
+  status="Binnenkort in de App Store.",
+  devices="Voor de iPad van 11 en 13 inch, en de Mac.",
+  badge='App Store-badge komt hier zodra de app uit is: <a href="https://apps.apple.com/be/app/id6837723299"><img src="/app-store-badge-nl.svg" alt="Download in de App Store" width="160" height="54"></a>',
+  printed="Zoals gedrukt op A4",
+  printed_alt="Een partij gedrukt op een A4-pagina: drie regels kleine muziek, zes maten per regel.",
+  large="In Large Score",
+  large_alt="Dezelfde partij in Large Score: grote, vette muziek, twee maten per regel.",
+  story_h="Gemaakt voor één muzikant",
+  story="Large Score is gemaakt om je muziek te laten spelen zo lang je wilt, ook als je ogen slechter worden. We maakten deze app voor mijn grootvader, die op zijn negentigste nog altijd een gepassioneerd muzikant is. Zijn ogen laten het misschien afweten, zijn geest niet, en daarom bouwden we Large Score. De app neemt MusicXML-bestanden en zet ze meteen op de juiste grootte, afgestemd op je instrument. Je maakt je maten groter of kleiner, zodat je zo lang mogelijk kunt blijven spelen.",
+  size_h="Een grootte die je kiest door te kijken",
+  size="Kies de grootte door naar echte muziek in je eigen sleutel te kijken. Maak lijnen en nootkoppen dikker. Elke pagina wordt gevuld voor je omslaat, en op de grootste formaten lees je de partij als één regel, scherm per scherm.",
+  size_alt="Dezelfde twee maten in drie groottes.",
+  keys_h="Voortekenherinneringen",
+  keys="De kruisen en mollen van de toonsoort kunnen bij elke noot staan waarvoor ze gelden, zodat je de toonsoort niet hoeft te onthouden.",
+  keys_off="Zoals geschreven", keys_off_alt="Twee maten in F groot zoals geschreven: de si heeft geen eigen mol.",
+  keys_on="Met voortekenherinneringen", keys_on_alt="Dezelfde twee maten met voortekenherinneringen: de si staat er met zijn mol.",
+  colours_h="Drie manieren om te lezen",
+  colours="Zwart op wit, wit op zwart of geel op zwart, voor het licht op het podium en de ogen die lezen.",
+  m1="Zwart op wit", m2="Wit op zwart", m3="Geel op zwart",
+  more_h="En op de lessenaar",
+  more=[
+    ("Alleen je eigen partij", "Kies de partij die je speelt, of meerdere partijen om samen te lezen."),
+    ("Omslaan met een pedaal", "Een tik, een veeg of een bluetooth-pedaal. Bij een halve paginaomslag zie je eerst de bovenkant van de volgende pagina."),
+    ("Naar een maat of letter", "Zegt de dirigent “vanaf letter C”, tik dan op Ga naar en op C. De maten zijn genummerd zoals gedrukt."),
+    ("Programma's", "De stukken voor een repetitie of concert op volgorde. Voorbij de laatste pagina kom je meteen bij het volgende stuk."),
+    ("Notities op de muziek", "Schrijf met Apple Pencil, of voeg ademtekens, fermates en vingerzettingen toe. Markeer een foute noot zodat ze verbeterd kan worden."),
+    ("Herhalingen in speelvolgorde", "Herhaalde maten staan opnieuw waar ze gespeeld worden, met D.C., D.S. en Coda gevolgd, zodat je alleen vooruit bladert."),
+    ("Een partij voor een ander instrument", "Large Score zet ze in jouw toonsoort en sleutel."),
+    ("Notennamen zoals jij ze zegt", "C D E of Do Re Mi, overal waar noten een naam krijgen."),
+  ],
+  band_h="Heb je alleen een pdf?",
+  band="<strong>Large Score Converter</strong> leest een pdf van gedrukte muziek op een Mac, toont ze naast de pdf zodat je verbetert wat hij verkeerd las, en stuurt ze naar je iPad.",
+  band_button="Over Large Score Converter",
+  conv_href="/nl/converter/",
+  need_h="Wat je nodig hebt",
+  need='''    <p>Een MusicXML-bestand van het stuk: MuseScore, Sibelius, Dorico en Finale exporteren het allemaal. Of een pdf en een Mac voor Large Score Converter.</p>
+    <p>Een iPad van 11 of 13 inch met iPadOS 26 of later, of een Mac met macOS 26 of later. Je bibliotheek, programma's en notities komen via je eigen iCloud op je andere apparaten.</p>
+    <p>Werkt met Spraakbediening en grotere tekst. In het Engels en het Nederlands.</p>
+    <p>Large Score is open source, en de muziek wordt gezet met Verovio. <a href="/nl/help/">Hulp bij Large Score</a></p>''',
+),
+}
 
-<p>Large Score is made to keep you performing music as long as you want to, even if your eyesight goes bad. We created this app for my grandfather, who in his nineties is still a passionate musician. His eyesight might be going, but his spirit isn't, so we built Large Score. This app takes MusicXML files and resizes them live, matched to your instrument. You can scale your bars up or down, which enables you to keep playing as long as possible.</p>
 
-<p class="notice">Coming to the App Store.</p>
-<!-- App Store badge goes here once the app is released: <a href="https://apps.apple.com/app/id6837723299"><img src="/app-store-badge.svg" alt="Download on the App Store" width="160" height="54"></a> -->
+def home(t):
+    sizes = "\n".join(
+        f'    <figure class="card" style="width:{w}%"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>'
+        for w in (52, 74, 100))
+    more = "\n".join(f'    <div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in t["more"])
+    return f'''
+<section class="wide hero">
+  <div>
+    <h1>{t["h1"]}</h1>
+    <p class="lede">{t["lede"]}</p>
+    <p class="status">{t["status"]}<span>{t["devices"]}</span></p>
+    <!-- {t["badge"]} -->
+  </div>
+  <div class="stand">
+    <figure class="sheet printed">
+      <img src="/img/music/printed.svg" alt="{t["printed_alt"]}" width="2100" height="2970">
+      <figcaption>{t["printed"]}</figcaption>
+    </figure>
+    <figure class="sheet large">
+      <img src="/img/music/large.svg" alt="{t["large_alt"]}" width="700" height="732">
+      <figcaption>{t["large"]}</figcaption>
+    </figure>
+  </div>
+</section>
 
-{shot("the reader on an iPad on a music stand, one part at a large size")}
+<section class="story">
+  <div class="wide">
+    <h2>{t["story_h"]}</h2>
+    <p>{t["story"]}</p>
+  </div>
+</section>
 
-<h2>What you need</h2>
-<p>Large Score reads MusicXML, the file most notation software exports: MuseScore, Sibelius, Dorico and Finale all save it.</p>
-<p>If the music only exists as a PDF, or on paper you can scan, <a href="/converter/">Large Score Converter</a> turns it into MusicXML on a Mac and sends it to your iPad. You can check it against the PDF and fix wrong notes, on the Mac or on the iPad.</p>
+<div class="wide showcase">
+<section class="feature">
+  <div>
+    <h2>{t["size_h"]}</h2>
+    <p>{t["size"]}</p>
+  </div>
+  <div class="pair" role="img" aria-label="{t["size_alt"]}">
+{sizes}
+  </div>
+</section>
 
-<h2>What it does</h2>
-<ul class="features">
-  <li><strong>Only your part.</strong> Choose the part you play, or several parts to read together.</li>
-  <li><strong>Your size.</strong> Choose the size by looking at real music in your own clef. Make the lines and note heads bolder, and give the lines of music more or less room. A busy piece can have a size of its own.</li>
-  <li><strong>As few bars a line as the size needs.</strong> Each page is filled before the next one. At the largest sizes the part reads as one line, a screen at a time.</li>
-  <li><strong>Page turns with a pedal.</strong> Turn with a tap, a swipe or a Bluetooth page-turn pedal. A half-page turn shows the top of the next page first, so you can read ahead while you finish the bottom.</li>
-  <li><strong>Programmes.</strong> Put the pieces for a rehearsal or concert in order. Turning past the last page of a piece goes straight on to the next one.</li>
-  <li><strong>Notes on the music.</strong> Write with Apple Pencil or a finger, or add breath marks, fermatas, fingerings, circled and highlighted bars. Notes stay with their bar at any size.</li>
-  <li><strong>Repeats in playing order.</strong> Repeated bars are printed again where they're played, with D.C., D.S. and Coda followed, so pages only turn forward.</li>
-  <li><strong>Key reminders.</strong> The key's sharps and flats can be printed on every note they apply to.</li>
-  <li><strong>A part for another instrument.</strong> Large Score moves it to your key and clef.</li>
-  <li><strong>Colours.</strong> Read black on white, white on black, or yellow on black.</li>
-</ul>
+<section class="feature">
+  <div>
+    <h2>{t["keys_h"]}</h2>
+    <p>{t["keys"]}</p>
+  </div>
+  <div class="pair">
+    <figure class="card"><div class="paper"><img src="/img/music/reminders-off.svg" alt="{t["keys_off_alt"]}" width="860" height="305"></div><figcaption>{t["keys_off"]}</figcaption></figure>
+    <figure class="card"><div class="paper"><img src="/img/music/reminders-on.svg" alt="{t["keys_on_alt"]}" width="860" height="305"></div><figcaption>{t["keys_on"]}</figcaption></figure>
+  </div>
+</section>
 
-{shot("Settings, choosing the music size")}
+<section class="feature stacked">
+  <div>
+    <h2>{t["colours_h"]}</h2>
+    <p>{t["colours"]}</p>
+  </div>
+  <ul class="modes">
+    <li><div class="mode paper" role="img" aria-label="{t["m1"]}"><span class="ink"></span></div><p>{t["m1"]}</p></li>
+    <li><div class="mode night" role="img" aria-label="{t["m2"]}"><span class="ink"></span></div><p>{t["m2"]}</p></li>
+    <li><div class="mode yellow" role="img" aria-label="{t["m3"]}"><span class="ink"></span></div><p>{t["m3"]}</p></li>
+  </ul>
+</section>
+</div>
 
-<h2>iPad and Mac</h2>
-<p>Made for the 11-inch and 13-inch iPad, with iPadOS 26 or later. The same app runs on a Mac with macOS 26 or later. Your library, programmes and notes reach your other devices through your own iCloud.</p>
-<p>Works with Voice Control and larger text. In English and Dutch.</p>
-<p>Large Score is open source: <a href="{GITHUB}">github.com/krisvandesande/LargeScore</a>. Music is engraved with Verovio.</p>
-<p><a href="/help/">Help with Large Score</a></p>
-"""
+<section class="wide more">
+  <h2>{t["more_h"]}</h2>
+  <dl>
+{more}
+  </dl>
+</section>
 
-HOME_NL = f"""
-<h1>Large Score</h1>
-<p class="lede">Bladmuziek op je eigen grootte, op iPad en Mac.</p>
+<section class="band">
+  <div class="wide">
+    <h2>{t["band_h"]}</h2>
+    <p>{t["band"]}</p>
+    <a class="button" href="{t["conv_href"]}">{t["band_button"]}</a>
+  </div>
+</section>
 
-<p>Large Score is gemaakt om je muziek te laten spelen zo lang je wilt, ook als je ogen slechter worden. We maakten deze app voor mijn grootvader, die op zijn negentigste nog altijd een gepassioneerd muzikant is. Zijn ogen laten het misschien afweten, zijn geest niet, en daarom bouwden we Large Score. De app neemt MusicXML-bestanden en zet ze meteen op de juiste grootte, afgestemd op je instrument. Je maakt je maten groter of kleiner, zodat je zo lang mogelijk kunt blijven spelen.</p>
+<section class="wide facts">
+  <h2>{t["need_h"]}</h2>
+  <div class="cols">
+{t["need"]}
+  </div>
+</section>
+'''
 
-<p class="notice">Binnenkort in de App Store.</p>
-<!-- App Store-badge komt hier zodra de app uit is: <a href="https://apps.apple.com/be/app/id6837723299"><img src="/app-store-badge-nl.svg" alt="Download in de App Store" width="160" height="54"></a> -->
 
-{shot("de lezer op een iPad op een lessenaar, één partij in groot formaat")}
-
-<h2>Wat je nodig hebt</h2>
-<p>Large Score leest MusicXML, het bestand dat de meeste notatieprogramma's exporteren: MuseScore, Sibelius, Dorico en Finale bewaren het allemaal.</p>
-<p>Bestaat de muziek alleen als pdf, of op papier dat je kunt scannen, dan zet <a href="/nl/converter/">Large Score Converter</a> ze op een Mac om naar MusicXML en stuurt ze naar je iPad. Je kunt ze met de pdf vergelijken en foute noten verbeteren, op de Mac of op de iPad.</p>
-
-<h2>Wat het doet</h2>
-<ul class="features">
-  <li><strong>Alleen je eigen partij.</strong> Kies de partij die je speelt, of meerdere partijen om samen te lezen.</li>
-  <li><strong>Je eigen grootte.</strong> Kies de grootte door naar echte muziek in je eigen sleutel te kijken. Maak lijnen en nootkoppen dikker, en geef de regels meer of minder ruimte. Een druk stuk kan een eigen grootte krijgen.</li>
-  <li><strong>Zo weinig maten per regel als de grootte vraagt.</strong> Elke pagina wordt gevuld voor je omslaat. Op de grootste formaten lees je de partij als één regel, scherm per scherm.</li>
-  <li><strong>Omslaan met een pedaal.</strong> Sla om met een tik, een veeg of een bluetooth-pedaal. Bij een halve paginaomslag zie je eerst de bovenkant van de volgende pagina, zodat je vooruit kunt lezen terwijl je onderaan verder speelt.</li>
-  <li><strong>Programma's.</strong> Zet de stukken voor een repetitie of concert op volgorde. Wie voorbij de laatste pagina van een stuk omslaat, komt meteen bij het volgende.</li>
-  <li><strong>Notities op de muziek.</strong> Schrijf met Apple Pencil of een vinger, of voeg ademtekens, fermates, vingerzettingen en omcirkelde of gemarkeerde maten toe. Notities blijven bij hun maat, op elke grootte.</li>
-  <li><strong>Herhalingen in speelvolgorde.</strong> Herhaalde maten staan opnieuw waar ze gespeeld worden, met D.C., D.S. en Coda gevolgd, zodat je alleen vooruit bladert.</li>
-  <li><strong>Voortekenherinneringen.</strong> De kruisen en mollen van de toonsoort kunnen bij elke noot staan waarvoor ze gelden.</li>
-  <li><strong>Een partij voor een ander instrument.</strong> Large Score zet ze in jouw toonsoort en sleutel.</li>
-  <li><strong>Kleuren.</strong> Lees zwart op wit, wit op zwart of geel op zwart.</li>
-</ul>
-
-{shot("Instellingen, de grootte van de muziek kiezen")}
-
-<h2>iPad en Mac</h2>
-<p>Gemaakt voor de iPad van 11 en 13 inch, met iPadOS 26 of later. Dezelfde app werkt op een Mac met macOS 26 of later. Je bibliotheek, programma's en notities komen via je eigen iCloud op je andere apparaten.</p>
-<p>Werkt met Spraakbediening en grotere tekst. In het Engels en het Nederlands.</p>
-<p>Large Score is open source: <a href="{GITHUB}">github.com/krisvandesande/LargeScore</a>. De muziek wordt gezet met Verovio.</p>
-<p><a href="/nl/help/">Hulp bij Large Score</a></p>
-"""
+HOME_EN = home(HOME_TEXT["en"])
+HOME_NL = home(HOME_TEXT["nl"])
 
 # ---------------------------------------------------------------- Help
 
@@ -493,5 +601,5 @@ for lang, path, other, title, desc, body in PAGES:
     target = os.path.join(OUT, path.strip("/"), "index.html")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     with open(target, "w") as f:
-        f.write(page(lang, path, other, title, desc, body))
+        f.write(page(lang, path, other, title, desc, body, wide=path in ("/", "/nl/")))
     print("wrote", target)

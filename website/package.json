@@ -3,9 +3,11 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "music": "node tools/render_music.mjs"
   },
   "devDependencies": {
-    "wrangler": "4.151.2"
+    "wrangler": "4.151.2",
+    "verovio": "6.4.1"
   }
 }

@@ -23,7 +23,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
-  <div class="wrap">
+  <div class="wide bar">
     <a class="home" href="/"><img src="/icon-96.png" width="48" height="48" alt="">Large Score</a>
     <nav aria-label="Pages">
       <ul>
@@ -35,47 +35,104 @@
     </nav>
   </div>
 </header>
-<main id="main">
-  <div class="wrap">
-    <h1>Large Score</h1>
-    <p class="lede">Sheet music at your own size, on iPad and Mac.</p>
+<main id="main" class="home-page">
+    <section class="wide hero">
+      <div>
+        <h1>Sheet music at your own size</h1>
+        <p class="lede">Large Score shows only your part, as large as your eyes need, with as few bars a line as that takes.</p>
+        <p class="status">Coming to the App Store.<span>For the 11-inch and 13-inch iPad, and the Mac.</span></p>
+        <!-- App Store badge goes here once the app is released: <a href="https://apps.apple.com/app/id6837723299"><img src="/app-store-badge.svg" alt="Download on the App Store" width="160" height="54"></a> -->
+      </div>
+      <div class="stand">
+        <figure class="sheet printed">
+          <img src="/img/music/printed.svg" alt="A part printed on an A4 page: three lines of small music, six bars a line." width="2100" height="2970">
+          <figcaption>As printed on A4</figcaption>
+        </figure>
+        <figure class="sheet large">
+          <img src="/img/music/large.svg" alt="The same part in Large Score: large, bold music, two bars a line." width="700" height="732">
+          <figcaption>In Large Score</figcaption>
+        </figure>
+      </div>
+    </section>
 
-    <p>Large Score is made to keep you performing music as long as you want to, even if your eyesight goes bad. We created this app for my grandfather, who in his nineties is still a passionate musician. His eyesight might be going, but his spirit isn't, so we built Large Score. This app takes MusicXML files and resizes them live, matched to your instrument. You can scale your bars up or down, which enables you to keep playing as long as possible.</p>
+    <section class="story">
+      <div class="wide">
+        <h2>Made for one musician</h2>
+        <p>Large Score is made to keep you performing music as long as you want to, even if your eyesight goes bad. We created this app for my grandfather, who in his nineties is still a passionate musician. His eyesight might be going, but his spirit isn't, so we built Large Score. This app takes MusicXML files and resizes them live, matched to your instrument. You can scale your bars up or down, which enables you to keep playing as long as possible.</p>
+      </div>
+    </section>
 
-    <p class="notice">Coming to the App Store.</p>
-    <!-- App Store badge goes here once the app is released: <a href="https://apps.apple.com/app/id6837723299"><img src="/app-store-badge.svg" alt="Download on the App Store" width="160" height="54"></a> -->
+    <div class="wide showcase">
+    <section class="feature">
+      <div>
+        <h2>A size chosen by looking</h2>
+        <p>Choose the size by looking at real music in your own clef. Make the lines and note heads bolder. Each page is filled before you turn, and at the largest sizes the part reads as one line, a screen at a time.</p>
+      </div>
+      <div class="pair" role="img" aria-label="The same two bars at three sizes.">
+        <figure class="card" style="width:52%"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>
+        <figure class="card" style="width:74%"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>
+        <figure class="card" style="width:100%"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>
+      </div>
+    </section>
 
-    <figure class="shot"><!-- framed screenshot goes here: the reader on an iPad on a music stand, one part at a large size --></figure>
+    <section class="feature">
+      <div>
+        <h2>Key reminders</h2>
+        <p>The key's sharps and flats can be printed on every note they apply to, so you never have to keep the key in your head.</p>
+      </div>
+      <div class="pair">
+        <figure class="card"><div class="paper"><img src="/img/music/reminders-off.svg" alt="Two bars in F major as written: the B has no flat of its own." width="860" height="305"></div><figcaption>As written</figcaption></figure>
+        <figure class="card"><div class="paper"><img src="/img/music/reminders-on.svg" alt="The same two bars with key reminders: the B is printed with its flat." width="860" height="305"></div><figcaption>With key reminders</figcaption></figure>
+      </div>
+    </section>
 
-    <h2>What you need</h2>
-    <p>Large Score reads MusicXML, the file most notation software exports: MuseScore, Sibelius, Dorico and Finale all save it.</p>
-    <p>If the music only exists as a PDF, or on paper you can scan, <a href="/converter/">Large Score Converter</a> turns it into MusicXML on a Mac and sends it to your iPad. You can check it against the PDF and fix wrong notes, on the Mac or on the iPad.</p>
+    <section class="feature stacked">
+      <div>
+        <h2>Three ways to read</h2>
+        <p>Black on white, white on black, or yellow on black, for the light on the stage and the eyes that read it.</p>
+      </div>
+      <ul class="modes">
+        <li><div class="mode paper" role="img" aria-label="Black on white"><span class="ink"></span></div><p>Black on white</p></li>
+        <li><div class="mode night" role="img" aria-label="White on black"><span class="ink"></span></div><p>White on black</p></li>
+        <li><div class="mode yellow" role="img" aria-label="Yellow on black"><span class="ink"></span></div><p>Yellow on black</p></li>
+      </ul>
+    </section>
+    </div>
 
-    <h2>What it does</h2>
-    <ul class="features">
-      <li><strong>Only your part.</strong> Choose the part you play, or several parts to read together.</li>
-      <li><strong>Your size.</strong> Choose the size by looking at real music in your own clef. Make the lines and note heads bolder, and give the lines of music more or less room. A busy piece can have a size of its own.</li>
-      <li><strong>As few bars a line as the size needs.</strong> Each page is filled before the next one. At the largest sizes the part reads as one line, a screen at a time.</li>
-      <li><strong>Page turns with a pedal.</strong> Turn with a tap, a swipe or a Bluetooth page-turn pedal. A half-page turn shows the top of the next page first, so you can read ahead while you finish the bottom.</li>
-      <li><strong>Programmes.</strong> Put the pieces for a rehearsal or concert in order. Turning past the last page of a piece goes straight on to the next one.</li>
-      <li><strong>Notes on the music.</strong> Write with Apple Pencil or a finger, or add breath marks, fermatas, fingerings, circled and highlighted bars. Notes stay with their bar at any size.</li>
-      <li><strong>Repeats in playing order.</strong> Repeated bars are printed again where they're played, with D.C., D.S. and Coda followed, so pages only turn forward.</li>
-      <li><strong>Key reminders.</strong> The key's sharps and flats can be printed on every note they apply to.</li>
-      <li><strong>A part for another instrument.</strong> Large Score moves it to your key and clef.</li>
-      <li><strong>Colours.</strong> Read black on white, white on black, or yellow on black.</li>
-    </ul>
+    <section class="wide more">
+      <h2>And on the stand</h2>
+      <dl>
+        <div><dt>Only your part</dt><dd>Choose the part you play, or several parts to read together.</dd></div>
+        <div><dt>Pages turn with a pedal</dt><dd>A tap, a swipe or a Bluetooth page-turn pedal. A half-page turn shows the top of the next page first.</dd></div>
+        <div><dt>Go to a bar or letter</dt><dd>When the conductor says “from letter C”, tap Go To and then C. Bars are numbered as printed.</dd></div>
+        <div><dt>Programmes</dt><dd>The pieces for a rehearsal or concert in order. Turning past the last page goes straight on to the next piece.</dd></div>
+        <div><dt>Notes on the music</dt><dd>Write with Apple Pencil, or add breath marks, fermatas and fingerings. Mark a wrong note so it can be fixed.</dd></div>
+        <div><dt>Repeats in playing order</dt><dd>Repeated bars are printed again where they're played, with D.C., D.S. and Coda followed, so pages only turn forward.</dd></div>
+        <div><dt>A part for another instrument</dt><dd>Large Score moves it to your key and clef.</dd></div>
+        <div><dt>Note names your way</dt><dd>C D E or Do Re Mi, wherever notes are named.</dd></div>
+      </dl>
+    </section>
 
-    <figure class="shot"><!-- framed screenshot goes here: Settings, choosing the music size --></figure>
+    <section class="band">
+      <div class="wide">
+        <h2>Only have a PDF?</h2>
+        <p><strong>Large Score Converter</strong> reads a PDF of printed music on a Mac, shows it beside the PDF so you can fix what it read wrong, and sends it to your iPad.</p>
+        <a class="button" href="/converter/">About Large Score Converter</a>
+      </div>
+    </section>
 
-    <h2>iPad and Mac</h2>
-    <p>Made for the 11-inch and 13-inch iPad, with iPadOS 26 or later. The same app runs on a Mac with macOS 26 or later. Your library, programmes and notes reach your other devices through your own iCloud.</p>
-    <p>Works with Voice Control and larger text. In English and Dutch.</p>
-    <p>Large Score is open source: <a href="https://github.com/krisvandesande/LargeScore">github.com/krisvandesande/LargeScore</a>. Music is engraved with Verovio.</p>
-    <p><a href="/help/">Help with Large Score</a></p>
-  </div>
+    <section class="wide facts">
+      <h2>What you need</h2>
+      <div class="cols">
+        <p>A MusicXML file of the piece: MuseScore, Sibelius, Dorico and Finale all export it. Or a PDF and a Mac for Large Score Converter.</p>
+        <p>An 11-inch or 13-inch iPad with iPadOS 26 or later, or a Mac with macOS 26 or later. Your library, programmes and notes reach your other devices through your own iCloud.</p>
+        <p>Works with Voice Control and larger text. In English and Dutch.</p>
+        <p>Large Score is open source, and its music is engraved with Verovio. <a href="/help/">Help with Large Score</a></p>
+      </div>
+    </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap">
+  <div class="wide">
     <ul>
       <li><a href="/privacy/">Privacy</a></li>
       <li><a href="https://github.com/krisvandesande/LargeScore">Source on GitHub</a></li>
