@@ -156,6 +156,7 @@ final class ScreenSweepTests: XCTestCase {
                 XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
                 shot(app, "13-settings", variant: variant)
                 if !dark { audit(app, "settings-\(sizeName)") }
+                scrollToFind(app.buttons["Getting Music"].firstMatch, in: app)
                 app.buttons["Getting Music"].firstMatch.tap()
                 XCTAssertTrue(app.navigationBars["Getting Music"].waitForExistence(timeout: 5))
                 sleep(1)
@@ -232,7 +233,12 @@ final class ScreenSweepTests: XCTestCase {
         app.terminate()
 
         let library = launchWithLibrary()
-        let search = library.searchFields.firstMatch
+        // On iPadOS 26 the search field can sit behind a Search button in the bar.
+        var search = library.searchFields.firstMatch
+        if !search.waitForExistence(timeout: 3) {
+            library.buttons["Search"].firstMatch.tap()
+            search = library.searchFields.firstMatch
+        }
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("zzzz")
@@ -377,7 +383,7 @@ final class ScreenSweepTests: XCTestCase {
         // Wait for the sheet to close before the palette's Done.
         let closed = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: editor)
         wait(for: [closed], timeout: 5)
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Done Writing Notes"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Notes"].waitForExistence(timeout: 5))
         shot(app, "61-notes-shown", variant: "standard-light")
         XCTAssertTrue((page.value as? String ?? "").contains("notes"))
@@ -410,7 +416,11 @@ final class ScreenSweepTests: XCTestCase {
         sleep(3)
         shot(app, "71-compare", variant: "standard-light")
         audit(app, "compare-standard")
-        app.buttons["Mark as Checked"].tap()
+        app.buttons["Mark as Checked"].firstMatch.tap()
+        // It asks first: the flags are cleared too.
+        let confirm = app.alerts.buttons["Mark as Checked"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
         sleep(1)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Check against the PDF")).firstMatch.exists)
     }

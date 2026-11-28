@@ -1,15 +1,22 @@
             Button: Cancel
             Button: Add 4 Pieces
             Text: Add Music
-            Button: Evening Air for Four, Fagot
+            Button: Evening Air for Four, New, Fagot, Chosen for your bassoon
             Text: Evening Air for Four
+            Text: New
             Text: Fagot
-            Button: Evening Air for Four, Fagot
+            Text: Chosen for your bassoon
+            Button: Evening Air for Four, New, Fagot, Chosen for your bassoon
             Text: Evening Air for Four
+            Text: New
             Text: Fagot
-            Button: Long Evening Air, Bassoon
+            Text: Chosen for your bassoon
+            Button: Long Evening Air, New, Bassoon, Chosen for your bassoon
             Text: Long Evening Air
+            Text: New
             Text: Bassoon
-            Button: converted-by-audiveris, Voice
-            Text: converted-by-audiveris
+            Text: Chosen for your bassoon
+            Button: Untitled piece, New, Voice
+            Text: Untitled piece
+            Text: New
             Text: Voice

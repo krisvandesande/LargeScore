@@ -5,9 +5,9 @@
             Button: Lines, Bold
             Text: Bold
             Text: Lines
-            Button: Color Mode, Match iPad
+            Button: Colour, Match iPad
             Text: Match iPad
-            Text: Color Mode
+            Text: Colour
             Button: Page Turns, Scroll
             Text: Scroll
             Text: Page Turns
@@ -31,13 +31,17 @@
             Button: My Part, Part 1
             Text: Part 1
             Text: My Part
+            Button: Note Names, C D E
+            Text: C D E
+            Text: Note Names
             Button: Language, English = English
             Text: Language
             Text: English
-            Text: Music Folder, None
-            Text: Music Folder
-            Button: Choose Folder
-            Text: Music in the Large Score folder in iCloud Drive is added by itself. A folder chosen here is read too: new and changed MusicXML files are added whenever Large Score comes to the front. A new version replaces the music of the piece and keeps your notes.
+            Text: Large Score shows this part first; other parts of the same piece go under Other Parts.
+            Button: Getting Music
+            Text: Getting Music
+            Button: Turn Pages with a Pedal
+            Text: Turn Pages with a Pedal
             Button: About
             Text: About
             Button: Programmes [list.number]

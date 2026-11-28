@@ -1,0 +1,19 @@
+            Button: Settings [BackButton]
+            Text: Getting Music
+            Text: iCloud Drive
+            Text: iCloud
+            Text: Off
+            Text: Large Score Folder
+            Text: Not available
+            Text: Last Arrival
+            Text: Nothing yet
+            Text: Large Score Converter on a Mac puts music in the Large Score folder in iCloud Drive, and it is added here by itself.
+            Text: Your Own Folder
+            Button: Choose Folder
+            Text: Choose a folder your notation program saves into. New and changed music there is added whenever Large Score comes to the front, and a new version replaces the music of the piece and keeps your notes.
+            Button: Programmes [list.number]
+            Button: Programmes [list.number]
+            Button: Library [books.vertical]
+            Button: Library [books.vertical]
+            Button: Settings [gearshape]
+            Button: Settings [gearshape]

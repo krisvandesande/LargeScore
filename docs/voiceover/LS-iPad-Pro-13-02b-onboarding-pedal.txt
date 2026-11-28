@@ -1,0 +1,8 @@
+            Button: Back
+            Text: Back
+            Text: Turn pages with a pedal
+            Text: Pair the pedal in the iPad’s Settings, under Bluetooth.
+            Button: Open Settings
+            Text: Press the pedal
+            Text: Page 1
+            Button: Skip

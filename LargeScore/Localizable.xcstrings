@@ -3036,6 +3036,16 @@
         }
       }
     },
+    "Music from Large Score Converter arrives only while iCloud Drive is on. Turn it on in Settings, under your name, with the same Apple Account as the Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek van Large Score Converter komt alleen aan als iCloud Drive aan staat. Zet het aan in Instellingen, onder je naam, met dezelfde Apple Account als de Mac."
+          }
+        }
+      }
+    },
     "Music saved from a notation program can be added from Files, or sent here with AirDrop.": {
       "localizations": {
         "nl": {

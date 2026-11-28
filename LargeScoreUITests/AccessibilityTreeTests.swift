@@ -117,7 +117,7 @@ final class AccessibilityTreeTests: XCTestCase {
         app.buttons["Notes"].tap()
         sleep(1)
         record(app, "09-notes")
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Done Writing Notes"].firstMatch.tap()
         app.buttons["Back to Library"].firstMatch.tap()
         app.buttons["Settings"].firstMatch.tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Music Size")).firstMatch.tap()

@@ -1,0 +1,9 @@
+            Button: Back
+            Text: Back
+            Text: Where your music comes from
+            Text: From a Mac
+            Text: Large Score Converter turns PDFs into music and puts it in the Large Score folder in iCloud Drive. It appears here by itself.
+            Text: From Files or AirDrop
+            Text: Music saved from a notation program can be added from Files, or sent here with AirDrop.
+            Button: Choose Files
+            Button: Continue

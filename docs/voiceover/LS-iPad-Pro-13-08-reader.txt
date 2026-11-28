@@ -1,7 +1,10 @@
           Other: Evening Air for Four = Page 1 of 1, bars 1 to 16 [page]
           Button: Back to Library
             Text: Library
+          Text: Bars 1 to 16
+          Button: Go To
           Button: Notes
           Button: Settings [gearshape]
-          Text: Evening Air for Four
+          Button: Previous Page [arrow.backward]
+          Button: Next Page [arrow.forward]
           Text: Page 1 of 1

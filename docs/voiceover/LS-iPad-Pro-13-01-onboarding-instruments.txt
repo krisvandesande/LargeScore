@@ -1,4 +1,5 @@
             Text: Which instruments do you play?
+            Text: Large Score picks your part from each piece.
             Button: Flute
             Button: Oboe
             Button: Clarinet

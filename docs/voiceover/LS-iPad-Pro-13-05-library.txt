@@ -4,10 +4,10 @@
             Button: More [TopOverflowBarButtonItem]
             Button: Search
             Text: Library
-            Text: C
-            Button: converted-by-audiveris, Check against the PDF
-            Text: converted-by-audiveris
-            Text: Check against the PDF
+            Text: U
+            Button: Untitled piece, Check against the PDF
+            Text: Untitled piece
+            Button: Check against the PDF
             Text: E
             Button: Evening Air for Four, Test piece
             Text: Evening Air for Four
@@ -19,7 +19,7 @@
             Button: Long Evening Air, Test piece
             Text: Long Evening Air
             Text: Test piece
-            Button: Jump to C
+            Button: Jump to U
             Button: Jump to E
             Button: Jump to L
             Button: Programmes [list.number]

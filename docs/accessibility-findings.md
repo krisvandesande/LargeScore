@@ -112,3 +112,14 @@ A musician with 1/20 vision needed more than the largest size (88 pt staves).
 - Contrast: the same two flags as before, both kept (disabled Undo; Add Music on the toolbar glass, measured 8.4:1 and 8.1:1).
 - "Text clipped" on "Match iPad" at AX5 in Settings: whole on the screenshot. The audit can't measure text inside a menu's label (as on Rosie, 2026-11-13).
 - Crash reports: `intelligencetasksd` once per iPad (the iOS 27.2 runtime's own); the mini's `assetsd`, `donotdisturbd` and `UsageTrackingAgent` came from stopping it while it booted.
+
+## Service review sweep, 2026-11-28 (iPad Pro 13-inch; standard and AX5, light and dark)
+
+- First run: 10 of 15 UI tests passed. The five failures were the tests, not the app: the notes palette's Done is now named "Done Writing Notes", Mark as Checked asks first, Getting Music is below the fold at AX5, and the Library's search sits behind a Search button on iPadOS 26. Tests updated; all five pass on a second run.
+- New screens looked at on the screenshots: the reader strip (Bars 1 to 16, Page 1 of 1, Go To, Notes, Settings, Previous and Next Page), Getting Music at standard and AX5 (names and values stack whole at AX5), Getting Music with iCloud off, the pedal setup page, Compare with "Untitled piece" for a file-name title.
+- "Text clipped" on Getting Music's "Large Score Folder" and "Not available" at AX5: whole on the screenshot (stacked rows); written down as the audit's.
+- "Dynamic Type unsupported" on the pedal page's "Page 2": the trial page's big number is a fixed display size on purpose (it stands for a page of music); the instructions around it scale.
+- Getting Music with only iCloud Drive off showed "Off" and "Not available" without a next step; it now says music from the Converter arrives only while iCloud Drive is on, and where to turn it on.
+- The reader's tree lists "Bars 1 to 16" and "Page 1 of 1" after the page element although the strip's text is hidden from VoiceOver in code (the page element says it all); to check by ear on a device.
+- Crash reports: `intelligencetasksd` twice and `AppIntentsLiveEntityService` once, the iOS 27.2 runtime's own. No app, PosterBoard or SpringBoard crashes.
+- Not run: the 11-inch iPad, the contrast pass on the new screens' dark appearance beyond the standard sweep, VoiceOver and Voice Control by hand.

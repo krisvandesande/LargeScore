@@ -10,5 +10,6 @@
             Button: Fagot
             Text: Fagot
             Button: Horn in F
+            Text: Chosen for your bassoon.
             Text: Choose more than one to read several lines together.
             Text: Preview

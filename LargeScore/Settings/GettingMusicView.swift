@@ -28,8 +28,13 @@ struct GettingMusicView: View {
             } header: {
                 Text("iCloud Drive").formHeading()
             } footer: {
-                Text("Large Score Converter on a Mac puts music in the Large Score folder in iCloud Drive, and it is added here by itself.")
-                    .formNote()
+                if folder.iCloudOn {
+                    Text("Large Score Converter on a Mac puts music in the Large Score folder in iCloud Drive, and it is added here by itself.")
+                        .formNote()
+                } else {
+                    Text("Music from Large Score Converter arrives only while iCloud Drive is on. Turn it on in Settings, under your name, with the same Apple Account as the Mac.")
+                        .formNote()
+                }
             }
             chosenFolder
             if !folder.waiting.isEmpty {
