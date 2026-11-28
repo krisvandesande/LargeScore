@@ -185,7 +185,7 @@ HOME_TEXT = {
 
 def home(t):
     sizes = "\n".join(
-        f'    <figure class="card" style="width:{w}%"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>'
+        f'    <figure class="card w{w}"><div class="paper"><img src="/img/music/excerpt.svg" alt="" width="720" height="250"></div></figure>'
         for w in (52, 74, 100))
     more = "\n".join(f'    <div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in t["more"])
     return f'''
@@ -371,7 +371,7 @@ HELP_EN = f"""
 </ul>
 
 <h2 id="contact">Contact</h2>
-<!-- contact address goes here -->
+<p>Questions, problems or ideas: mail <a href="mailto:contact@kvds.media">contact@kvds.media</a>. Say which device you use, and for the Converter, send the log with Help, Send Log.</p>
 <p>Large Score's source and its list of known issues are on GitHub: <a href="{GITHUB}">github.com/krisvandesande/LargeScore</a>.</p>
 """
 
@@ -463,7 +463,7 @@ HELP_NL = f"""
 </ul>
 
 <h2 id="contact">Contact</h2>
-<!-- contactadres komt hier -->
+<p>Vragen, problemen of ideeën: mail naar <a href="mailto:contact@kvds.media">contact@kvds.media</a>. Zeg welk toestel je gebruikt, en stuur voor de Converter het logboek mee met Help, Stuur logboek.</p>
 <p>De broncode van Large Score en de lijst met bekende problemen staan op GitHub: <a href="{GITHUB}">github.com/krisvandesande/LargeScore</a>.</p>
 """
 
@@ -561,8 +561,7 @@ PRIV_EN = """
 <p>Large Score Converter works the same way: it reads the PDFs you give it on your own Mac and puts the music in your own iCloud Drive. Once a day it asks GitHub whether a new version is out, which is how it installs updates by itself.</p>
 <p>This website has no cookies, no analytics and no trackers, and loads nothing from other sites.</p>
 <h2>Questions</h2>
-<!-- contact address goes here -->
-<p>See <a href="/help/#contact">Contact</a> in Help.</p>
+<p>Mail <a href="mailto:contact@kvds.media">contact@kvds.media</a>.</p>
 """
 
 PRIV_NL = """
@@ -573,8 +572,7 @@ PRIV_NL = """
 <p>Large Score Converter werkt op dezelfde manier: hij leest de pdf's die je hem geeft op je eigen Mac en zet de muziek in je eigen iCloud Drive. Eén keer per dag vraagt hij GitHub of er een nieuwe versie is, zo installeert hij updates vanzelf.</p>
 <p>Deze website gebruikt geen cookies, geen analyse en geen trackers, en laadt niets van andere sites.</p>
 <h2>Vragen</h2>
-<!-- contactadres komt hier -->
-<p>Zie <a href="/nl/help/#contact">Contact</a> in Hulp.</p>
+<p>Mail naar <a href="mailto:contact@kvds.media">contact@kvds.media</a>.</p>
 """
 
 PAGES = [

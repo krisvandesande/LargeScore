@@ -154,6 +154,8 @@ main.home-page { padding: 0; }
 
 .pair { display: grid; gap: 22px; margin: 0; }
 .card { margin: 0; }
+/* The same bars at three sizes (classes, not inline styles: the site allows none). */
+.card.w52 { width: 52%; } .card.w74 { width: 74%; } .card.w100 { width: 100%; }
 .card .paper { background: var(--sheet); box-shadow: var(--shadow); border-radius: 3px; padding: 2% 3%; }
 .card img { display: block; width: 100%; height: auto; }
 .card figcaption { margin-top: 10px; font-size: 1.05rem; font-weight: 600; color: var(--muted); }

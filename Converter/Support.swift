@@ -5,8 +5,8 @@ import UniformTypeIdentifiers
 /// Help and the log: where help is, and a log with the piece's PDF sent by mail.
 enum Support {
     nonisolated static let helpURL = URL(string: "https://largescore.kvds.media/help")!
-    /// Where Send Log addresses its mail; empty until a contact address is chosen.
-    nonisolated static let recipient: String? = nil
+    /// Where Send Log addresses its mail.
+    nonisolated static let recipient: String? = "contact@kvds.media"
     nonisolated static let downloadURL = URL(string: "https://github.com/krisvandesande/LargeScore/releases/latest")!
     /// Apple's page "If you need to install Rosetta on your Mac".
     nonisolated static let rosettaURL = URL(string: "https://support.apple.com/102527")!
