@@ -1,0 +1,125 @@
+/* largescore.kvds.media: one stylesheet for every page. Large type for people with
+   low vision and their families. Colours from the app icon's blue; every text pair
+   measured (tools/contrast.py): light and dark both at 4.5:1 or more. */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --surface: #f2f4f8;
+  --text: #141414;      /* 18.4:1 on --bg */
+  --muted: #3f4247;     /* 10.1:1 on --bg */
+  --line: #6b7280;      /* 4.8:1 on --bg: borders people need to see */
+  --accent: #0041a0;    /* the icon's blue; 9.3:1 on --bg */
+  --on-accent: #ffffff;
+  --focus: #0041a0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111317;
+    --surface: #1d2027;
+    --text: #f3f4f6;
+    --muted: #c9ccd2;
+    --line: #8a909b;
+    --accent: #9cc2ff;
+    --on-accent: #0a1a33;
+    --focus: #9cc2ff;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.25rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: 700; }
+h1 { font-size: clamp(2.25rem, 7vw, 3.25rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.6rem, 4.5vw, 2rem); margin-top: 2.5em; }
+h3 { font-size: 1.35rem; margin-top: 1.75em; }
+p, ul, ol, dl { margin: 0.9em 0 0; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 0.45em; }
+strong { font-weight: 700; }
+
+a { color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+
+kbd {
+  font: inherit; font-size: 0.9em; font-weight: 600;
+  border: 2px solid var(--line); border-radius: 6px; padding: 0 0.35em;
+  white-space: nowrap;
+}
+
+.wrap { width: min(65ch, 100% - 32px); margin-inline: auto; }
+
+.skip {
+  position: absolute; left: 16px; top: -200px; z-index: 10;
+  background: var(--accent); color: var(--on-accent);
+  padding: 12px 18px; border-radius: 8px; font-weight: 700;
+}
+.skip:focus { top: 16px; }
+
+/* Header: the icon and name, then the pages. Every link is at least 48 px tall. */
+.site-header { border-bottom: 2px solid var(--line); }
+.site-header .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 20px; padding-block: 12px;
+}
+.home {
+  display: inline-flex; align-items: center; gap: 14px; min-height: 48px;
+  color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.4rem;
+}
+.home img { width: 48px; height: 48px; border-radius: 22%; flex: none; }
+.site-header nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.site-header nav li + li { margin-top: 0; }
+.site-header nav a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
+.site-header nav a[aria-current="page"] { color: var(--text); text-decoration: none; }
+
+main { padding: clamp(32px, 6vw, 56px) 0 64px; }
+.lede { font-size: 1.4rem; color: var(--muted); margin-top: 0.5em; }
+.notice {
+  background: var(--surface); border-left: 6px solid var(--accent);
+  padding: 16px 20px; margin-top: 1.5em; font-weight: 600;
+}
+
+/* Feature list: the name in bold, then what it does. */
+.features { list-style: none; padding: 0; }
+.features li { padding: 0.85em 0; border-top: 1px solid var(--line); margin: 0; }
+.features li:last-child { border-bottom: 1px solid var(--line); }
+
+/* Table of contents on Help. */
+.toc { background: var(--surface); padding: 16px 20px 20px; margin-top: 1.5em; border-radius: 8px; }
+.toc h2 { font-size: 1.35rem; margin: 0; }
+.toc ol { margin-top: 0.4em; }
+.toc li { margin: 0; padding-block: 0.35em; }
+.toc li + li { margin-top: 0; }
+
+.button {
+  display: inline-flex; align-items: center; min-height: 56px; padding: 12px 24px;
+  background: var(--accent); color: var(--on-accent); border-radius: 10px;
+  font-weight: 700; text-decoration: none; margin-top: 1em;
+}
+.button:hover { text-decoration: underline; }
+
+/* Places for framed screenshots: hidden until a picture is put in. */
+.shot { margin: 2em 0 0; }
+.shot:empty { display: none; }
+.shot img { display: block; max-width: 100%; height: auto; }
+
+.site-footer { border-top: 2px solid var(--line); padding: 24px 0 40px; color: var(--muted); }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
+.site-footer li + li { margin-top: 0; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 48px; }
+.site-footer p { margin-top: 0.5em; font-size: 1.05rem; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
+/* A command to type: on its own line, broken only at its space, never inside a word. */
+code.command span { white-space: nowrap; }
+code.command {
+  display: block; width: fit-content; max-width: 100%;
+  margin-top: 0.4em; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}

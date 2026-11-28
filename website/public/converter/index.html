@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large Score Converter</title>
+<meta name="description" content="Large Score Converter turns a PDF of printed music into MusicXML on a Mac, lets you check it against the PDF and sends it to the iPad.">
+<link rel="canonical" href="https://largescore.kvds.media/converter/">
+<link rel="alternate" hreflang="en" href="https://largescore.kvds.media/converter/">
+<link rel="alternate" hreflang="nl" href="https://largescore.kvds.media/nl/converter/">
+<link rel="alternate" hreflang="x-default" href="https://largescore.kvds.media/converter/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Large Score">
+<meta property="og:title" content="Large Score Converter">
+<meta property="og:description" content="Large Score Converter turns a PDF of printed music into MusicXML on a Mac, lets you check it against the PDF and sends it to the iPad.">
+<meta property="og:url" content="https://largescore.kvds.media/converter/">
+<meta property="og:locale" content="en_GB">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="home" href="/"><img src="/icon-96.png" width="48" height="48" alt="">Large Score</a>
+    <nav aria-label="Pages">
+      <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/help/">Help</a></li>
+      <li><a href="/converter/" aria-current="page">Converter</a></li>
+      <li><a href="/nl/converter/" lang="nl" hreflang="nl" aria-label="Deze site in het Nederlands">Nederlands</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <h1>Large Score Converter</h1>
+    <p class="lede">Turns a PDF of printed music into music Large Score can lay out.</p>
+
+    <p>Drag PDFs onto the Converter on a Mac. It reads the printed music, shows Large Score's version beside the PDF, and lets you check it and fix wrong notes before it goes anywhere. Send to Library puts the music and its PDF in the Large Score folder in iCloud Drive, and the iPad adds it to the library by itself.</p>
+
+    <a class="button" href="https://github.com/krisvandesande/LargeScore/releases/latest/download/LargeScoreConverter.zip">Download Large Score Converter</a>
+    <p>A zip file of about 100 MB. Free, and open source.</p>
+
+    <figure class="shot"><!-- framed screenshot goes here: the Converter on a Mac, music beside the PDF --></figure>
+
+    <h2>What you need</h2>
+    <ul>
+      <li>A Mac with macOS 12 Monterey or later, with an Intel processor or Apple silicon.</li>
+      <li>On Apple silicon, Rosetta, because the music reader is built for Intel. If a conversion stops with "Audiveris didn't start", open Terminal, type this and press Return, then try again: <code class="command"><span>softwareupdate</span> <span>--install-rosetta</span></code></li>
+      <li>iCloud Drive turned on, with the same Apple Account as the iPad.</li>
+    </ul>
+
+    <h2>The first time</h2>
+    <ol>
+      <li>Open the downloaded zip file. The Mac unpacks it to Large Score Converter.</li>
+      <li>Drag Large Score Converter to the Applications folder.</li>
+      <li>Open it from Applications. The Mac may ask whether you want to open an app downloaded from the internet: choose Open. The Converter is signed and checked by Apple.</li>
+    </ol>
+
+    <h2>Updates</h2>
+    <p>The Converter looks for a new version once a day and installs it by itself. To look straight away, choose Check for Updates in the Large Score Converter menu.</p>
+
+    <h2>Checking the music</h2>
+    <p>Reading printed music is never perfect. Each converted piece is shown next to its PDF with the same Fix Notes tools as on the iPad. Tick Checked Against the PDF before sending, or leave it for later: the iPad marks unchecked music so it can be checked there. See <a href="/help/#checking">checking converted music</a> in Help.</p>
+
+    <h2>Licences</h2>
+    <p>Large Score Converter is free software under the MIT licence. Source: <a href="https://github.com/krisvandesande/LargeScore">github.com/krisvandesande/LargeScore</a>.</p>
+    <p>It includes:</p>
+    <ul>
+      <li>Audiveris 5.11.0 for reading the music, under the AGPL-3.0, unmodified, with its Java runtime (OpenJDK, GPL-2.0 with the Classpath Exception), Tesseract (Apache-2.0) and Leptonica (BSD-2-Clause). Source: <a href="https://github.com/Audiveris/audiveris/tree/5.11.0">github.com/Audiveris/audiveris</a>.</li>
+      <li>Verovio for engraving, under the LGPL-3.0, unmodified. Source: <a href="https://github.com/rism-digital/verovio">github.com/rism-digital/verovio</a>.</li>
+      <li>Sparkle for updates, under the MIT licence. Source: <a href="https://github.com/sparkle-project/Sparkle">github.com/sparkle-project/Sparkle</a>.</li>
+    </ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <ul>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="https://github.com/krisvandesande/LargeScore">Source on GitHub</a></li>
+      <li><a href="/nl/converter/" lang="nl" hreflang="nl" aria-label="Deze site in het Nederlands">Nederlands</a></li>
+    </ul>
+    <p>Large Score is open source, under the MIT licence. It has no accounts, no tracking and no cookies, and neither does this site.</p>
+  </div>
+</footer>
+</body>
+</html>
