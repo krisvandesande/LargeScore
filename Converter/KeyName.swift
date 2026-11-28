@@ -1,18 +1,10 @@
 import Foundation
 
 /// A key signature as a player names it: "2 flats (B♭ major)", in Dutch
-/// "2 mollen (Bes groot)".
+/// "2 mollen (Bes groot)", or with do re mi "2 flats (Si♭ major)".
 enum KeyName {
-    private static let english = ["C♭", "G♭", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯"]
-    private static let dutch = ["Ces", "Ges", "Des", "As", "Es", "Bes", "F", "C", "G", "D", "A", "E", "B", "Fis", "Cis"]
-
-    static var isDutch: Bool { Bundle.main.preferredLocalizations.first?.hasPrefix("nl") == true }
-
-    /// The major key with this signature.
-    static func major(_ fifths: Int) -> String {
-        let index = min(max(fifths + 7, 0), 14)
-        return isDutch ? "\(dutch[index]) groot" : "\(english[index]) major"
-    }
+    /// The major key with this signature, by the chosen note names.
+    static func major(_ fifths: Int) -> String { NoteNames.current.majorKey(fifths) }
 
     static func signature(_ fifths: Int) -> String {
         switch fifths {
@@ -39,15 +31,3 @@ extension MusicXMLEdit.Clef {
     }
 }
 
-extension WrittenFor {
-    /// For macOS 12, where the shared `title` isn't available.
-    var name: String {
-        switch self {
-        case .c: String(localized: "C (flute, oboe, violin)")
-        case .cBass: String(localized: "C, bass clef (trombone, euphonium, tuba)")
-        case .bFlat: String(localized: "B♭ (clarinet, trumpet, tenor sax, baritone)")
-        case .eFlat: String(localized: "E♭ (alto and baritone sax, E♭ horn)")
-        case .f: String(localized: "F (horn)")
-        }
-    }
-}

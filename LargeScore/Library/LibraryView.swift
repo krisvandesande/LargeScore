@@ -584,11 +584,11 @@ private struct TransposeSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    FittingPicker(String(localized: "Written For"), value: String(localized: writtenFor.title), selection: $writtenFor) {
-                        ForEach(WrittenFor.allCases) { Text($0.title).tag($0) }
+                    FittingPicker(String(localized: "Written For"), value: writtenFor.name, selection: $writtenFor) {
+                        ForEach(WrittenFor.allCases) { Text(verbatim: $0.name).tag($0) }
                     }
-                    FittingPicker(String(localized: "Played On"), value: String(localized: playedOn.title), selection: $playedOn) {
-                        ForEach(WrittenFor.allCases) { Text($0.title).tag($0) }
+                    FittingPicker(String(localized: "Played On"), value: playedOn.name, selection: $playedOn) {
+                        ForEach(WrittenFor.allCases) { Text(verbatim: $0.name).tag($0) }
                     }
                     FittingPicker(String(localized: "Octave"), value: String(localized: octaveTitle(octaves)), selection: $octaves) {
                         ForEach([1, 0, -1], id: \.self) { Text(octaveTitle($0)).tag($0) }

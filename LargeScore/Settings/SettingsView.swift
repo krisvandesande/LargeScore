@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(ImportCoordinator.self) private var importer
     @Environment(\.modelContext) private var context
     @State private var choosingFolder = false
+    @AppStorage(NoteNames.key) private var noteNames = NoteNames.standard
 
     var body: some View {
         @Bindable var settings = settings
@@ -57,6 +58,11 @@ struct SettingsView: View {
                     }
                     FittingPicker(String(localized: "My Part"), value: String(localized: "Part \(settings.myPart)"), selection: $settings.myPart) {
                         ForEach(1...4, id: \.self) { Text("Part \($0)").tag($0) }
+                    }
+                    FittingPicker(String(localized: "Note Names"), value: noteNames.title, selection: $noteNames) {
+                        ForEach(NoteNames.allCases) { names in
+                            Text(verbatim: names.title).tag(names)
+                        }
                     }
                     // A row like the others: it goes to Large Score's page in the
                     // Settings app, where the language is chosen.

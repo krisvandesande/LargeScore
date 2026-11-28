@@ -154,13 +154,9 @@ final class FixSession {
         if note.contains("<rest") {
             return [String(localized: "Rest"), length].compactMap { $0 }.joined(separator: ", ")
         }
-        guard let step = note.firstMatch(#"<step>([A-G])</step>"#) else { return length }
+        guard let step = note.firstMatch(#"<step>([A-G])</step>"#)?.first else { return length }
         let alter = note.firstMatch(#"<alter>(-?\d+)</alter>"#).flatMap(Int.init) ?? 0
-        let name: String = switch alter {
-        case 1: String(localized: "\(step) sharp")
-        case -1: String(localized: "\(step) flat")
-        default: step
-        }
+        let name = NoteNames.current.words(step, alter: alter)
         return [name, length].compactMap { $0 }.joined(separator: ", ")
     }
 }

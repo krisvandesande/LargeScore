@@ -22,5 +22,8 @@ struct ConverterApp: App {
                 Button("Check for Updates…") { updater.checkForUpdates(nil) }
             }
         }
+        Settings {
+            ConverterSettings()
+        }
     }
 }

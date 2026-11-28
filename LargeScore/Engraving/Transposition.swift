@@ -20,14 +20,26 @@ nonisolated enum WrittenFor: String, CaseIterable, Identifiable, Sendable, Codab
 
     var bassClef: Bool { self == .cBass }
 
-    @available(macOS 13, *)
-    var title: LocalizedStringResource {
+    /// As players name it, by the chosen note names: "B♭ (clarinet, trumpet…)" or
+    /// "Si♭ (clarinet, trumpet…)".
+    var name: String {
+        let names = NoteNames.current
         switch self {
-        case .c: "C (flute, oboe, violin)"
-        case .cBass: "C, bass clef (trombone, euphonium, tuba)"
-        case .bFlat: "B♭ (clarinet, trumpet, tenor sax, baritone)"
-        case .eFlat: "E♭ (alto and baritone sax, E♭ horn)"
-        case .f: "F (horn)"
+        case .c:
+            let note = names.name("C")
+            return String(localized: "\(note) (flute, oboe, violin)")
+        case .cBass:
+            let note = names.name("C")
+            return String(localized: "\(note), bass clef (trombone, euphonium, tuba)")
+        case .bFlat:
+            let note = names.name("B", alter: -1)
+            return String(localized: "\(note) (clarinet, trumpet, tenor sax, baritone)")
+        case .eFlat:
+            let note = names.name("E", alter: -1)
+            return String(localized: "\(note) (alto and baritone sax, \(note) horn)")
+        case .f:
+            let note = names.name("F")
+            return String(localized: "\(note) (horn)")
         }
     }
 }

@@ -7,6 +7,46 @@
     "%@": {
       "shouldTranslate": false
     },
+    "%@ (alto and baritone sax, %@ horn)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (alt- en baritonsax, %2$@-hoorn)"
+          }
+        }
+      }
+    },
+    "%@ (clarinet, trumpet, tenor sax, baritone)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (klarinet, trompet, tenorsax, bariton)"
+          }
+        }
+      }
+    },
+    "%@ (flute, oboe, violin)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (fluit, hobo, viool)"
+          }
+        }
+      }
+    },
+    "%@ (horn)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (hoorn)"
+          }
+        }
+      }
+    },
     "%@ at size %lld": {
       "localizations": {
         "nl": {
@@ -57,6 +97,16 @@
         }
       }
     },
+    "%@ major": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ groot"
+          }
+        }
+      }
+    },
     "%@ sharp": {
       "localizations": {
         "nl": {
@@ -79,6 +129,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, %@%@%@"
+          }
+        }
+      }
+    },
+    "%@, bass clef (trombone, euphonium, tuba)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, fasleutel (trombone, euphonium, tuba)"
           }
         }
       }
@@ -790,36 +850,6 @@
         }
       }
     },
-    "B♭ (clarinet, trumpet, tenor sax, baritone)": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "B♭ (klarinet, trompet, tenorsax, bariton)"
-          }
-        }
-      }
-    },
-    "C (flute, oboe, violin)": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C (fluit, hobo, viool)"
-          }
-        }
-      }
-    },
-    "C, bass clef (trombone, euphonium, tuba)": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C, bassleutel (trombone, euphonium, tuba)"
-          }
-        }
-      }
-    },
     "Cancel": {
       "localizations": {
         "nl": {
@@ -1478,26 +1508,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uitgeklapt"
-          }
-        }
-      }
-    },
-    "E♭ (alto and baritone sax, E♭ horn)": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E♭ (alt- en baritonsax, E♭-hoorn)"
-          }
-        }
-      }
-    },
-    "F (horn)": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "F (hoorn)"
           }
         }
       }
@@ -2338,6 +2348,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Niet omgezet"
+          }
+        }
+      }
+    },
+    "Note Names": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notennamen"
+          }
+        }
+      }
+    },
+    "Note Names:": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notennamen:"
           }
         }
       }

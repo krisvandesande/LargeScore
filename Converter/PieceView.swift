@@ -336,7 +336,7 @@ struct TransposeSheet: View {
 
     private func instrumentPicker(_ title: LocalizedStringKey, selection: Binding<WrittenFor>) -> some View {
         Picker(title, selection: selection) {
-            ForEach(WrittenFor.allCases) { Text($0.name).tag($0) }
+            ForEach(WrittenFor.allCases) { Text(verbatim: $0.name).tag($0) }
         }
     }
 
