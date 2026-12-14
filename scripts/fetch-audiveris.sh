@@ -39,7 +39,9 @@ actual="sha256:$(shasum -a 256 "$dmg" | cut -d' ' -f1)"
 [ "$actual" = "$digest" ] || { echo "error: checksum mismatch for $ASSET" >&2; rm -f "$dmg"; exit 1; }
 
 mount=$(mktemp -d)
-yes Y | hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mount" "$dmg" >/dev/null
+# yes ends on SIGPIPE once hdiutil stops reading: under pipefail that would
+# fail the script, so its status is ignored.
+{ yes Y || true; } | hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$mount" "$dmg" >/dev/null
 trap 'hdiutil detach "$mount" -quiet || true' EXIT
 rm -rf vendor/audiveris && mkdir -p vendor/audiveris
 ditto "$mount/Audiveris.app" vendor/audiveris/Audiveris.app
