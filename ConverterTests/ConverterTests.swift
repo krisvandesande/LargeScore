@@ -230,6 +230,43 @@ nonisolated final class ConverterTests: XCTestCase, @unchecked Sendable {
     /// With LS_PROBE set to a folder of `pdfs/` and Audiveris's `out/Leland/*.mxl`:
     /// how many of Audiveris's lines found a staff on the PDF, piece by piece, with each
     /// first page drawn with its bars outlined. Skipped otherwise.
+    /// With LS_PART set to a converted part (.mxl): what the proofreader asks before and
+    /// after the usual fixes for an old part (treble clef, the key, the time most bars
+    /// hold), with the music drawn each time. Skipped otherwise.
+    @MainActor func testProbeOldPart() async throws {
+        guard let path = ProcessInfo.processInfo.environment["LS_PART"] else { throw XCTSkip("LS_PART not set") }
+        let file = try MusicFile.read(Data(contentsOf: URL(fileURLWithPath: path)), fileName: (path as NSString).lastPathComponent)
+        let model = FixModel(xml: file.xml)
+        func report(_ step: String) {
+            let time = model.suggestedTime.map { "\($0.beats)/\($0.beatType)" } ?? "none"
+            print("OLDPART \(step): \(model.checkItems.count) to check, key missing \(model.keyMissing), suggested time \(time)")
+            var counts: [Double: Int] = [:]
+            for l in model.edit.barSurvey().lengths { counts[l.quarters, default: 0] += 1 }
+            print("OLDPART   lengths: \(counts.sorted { $0.key < $1.key }.map { "\($0.key)×\($0.value)" }.joined(separator: " "))")
+        }
+        func draw(_ name: String) async throws {
+            let pane = MusicPane(model: model).frame(width: 1100, height: 2600)
+            let window = host(pane, size: CGSize(width: 1100, height: 2600))
+            try await Task.sleep(nanoseconds: 3_000_000_000)
+            save(window, name: name)
+        }
+        report("as converted")
+        try await draw("old-part-1-converted")
+        print("OLDPART lines in the wrong clef: \(model.linesInWrongClef.map { "\(model.barNumbers[$0.bar] ?? 0)-\(model.barNumbers[$0.lastBar] ?? 0) \($0.written)→\($0.fits)" })")
+        model.setClef(.treble, fromStart: true)
+        model.setKey(-1, fromStart: true)
+        report("treble clef and one flat")
+        print("OLDPART lines in the wrong clef: \(model.linesInWrongClef.map { "\(model.barNumbers[$0.bar] ?? 0)-\(model.barNumbers[$0.lastBar] ?? 0) \($0.written)→\($0.fits)" })")
+        for line in model.linesInWrongClef { model.setLineClef(line.bar) }
+        report("each line in the clef it was read in")
+        model.setSuggestedTime()
+        report("the time most bars hold")
+        for bar in model.shortBars.sorted() { model.fillBar(bar) }
+        report("short bars filled with rests")
+        try model.xml.write(to: Self.pictures.appendingPathComponent("old-part-filled.musicxml"), atomically: true, encoding: .utf8)
+        try await draw("old-part-2-fixed")
+    }
+
     @MainActor func testProbeBarPlaces() throws {
         guard let root = ProcessInfo.processInfo.environment["LS_PROBE"] else { throw XCTSkip("LS_PROBE not set") }
         let folder = URL(fileURLWithPath: root)

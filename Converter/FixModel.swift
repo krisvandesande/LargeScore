@@ -8,6 +8,10 @@ final class FixModel: ObservableObject {
     @Published private(set) var edit: MusicXMLEdit
     @Published private(set) var version = Date()
     @Published private(set) var wrongBars: [String] = []
+    /// Lines whose notes were read in another clef than the one written.
+    @Published private(set) var linesInWrongClef: [MusicXMLEdit.LineInWrongClef] = []
+    /// Of the wrong bars, those that hold too little: rests the conversion missed.
+    @Published private(set) var shortBars: Set<String> = []
     @Published private(set) var barNumbers: [String: Int] = [:]
     @Published var selectedNote: String? { didSet { if selectedNote != oldValue { readSelection() } } }
     @Published var selectedBar: String? { didSet { if selectedBar != oldValue { readBar() } } }
@@ -36,6 +40,8 @@ final class FixModel: ObservableObject {
     /// Something to check against the PDF: what Audiveris often gets wrong.
     nonisolated enum CheckItem: Hashable, Sendable {
         case key, time
+        /// A line read in another clef than the one written (its first bar).
+        case line(String)
         case bar(String)
     }
 
@@ -56,7 +62,8 @@ final class FixModel: ObservableObject {
     private func readChecks() {
         var items: [CheckItem] = []
         if keyMissing { items.append(.key) }
-        if timeMissing { items.append(.time) }
+        if timeMissing || suggestedTime != nil { items.append(.time) }
+        items += linesInWrongClef.map { CheckItem.line($0.bar) }
         items += wrongBars.map(CheckItem.bar)
         let left = items.filter { !passed.contains($0) }
         if left != checkItems { checkItems = left }
@@ -65,6 +72,7 @@ final class FixModel: ObservableObject {
     /// The bar an item is about: the first bar for the key and time.
     func bar(of item: CheckItem) -> String? {
         if case .bar(let id) = item { return id }
+        if case .line(let id) = item { return id }
         return firstBar
     }
 
@@ -98,6 +106,45 @@ final class FixModel: ObservableObject {
     func deleteNote() {
         guard let id = selectedNote else { return }
         perform(problem: String(localized: "This note can't be changed that way.")) { try $0.delete(note: id) }
+    }
+
+    /// Ends the bar after the selected note: for a barline the PDF has and the
+    /// conversion missed.
+    func splitBar() {
+        guard let id = selectedNote else { return }
+        perform(problem: String(localized: "This bar can't be split here: it has more than one voice, or no note after this one.")) { try $0.splitBar(after: id) }
+    }
+
+    /// Joins the selected bar with the next: for a barline the conversion read where
+    /// the PDF has none.
+    func joinBar() {
+        guard let bar = selectedBar else { return }
+        perform(problem: String(localized: "These bars can't be joined: one has more than one voice, or a repeat sign between them.")) { try $0.joinBar(withNext: bar) }
+    }
+
+    /// Writes the clef a line was read in at its start, keeping its notes.
+    func setLineClef(_ bar: String) {
+        guard let line = linesInWrongClef.first(where: { $0.bar == bar }) else { return }
+        perform(problem: String(localized: "The clef couldn't be set here.")) { try $0.setLineClef(line) }
+    }
+
+    /// Adds rests at the end of a bar that holds too little.
+    func fillBar(_ id: String? = nil) {
+        guard let bar = id ?? selectedBar else { return }
+        perform(problem: String(localized: "This bar can't be filled with rests: it has more than one voice.")) { try $0.fillBar(bar) }
+    }
+
+    /// Sets the time most bars hold for the whole piece, taking out any other time the
+    /// conversion guessed further on.
+    func setSuggestedTime() {
+        guard let time = suggestedTime else { return }
+        setTimeThroughout(beats: time.beats, beatType: time.beatType)
+    }
+
+    /// One time signature for the whole piece (the proofreader's time item).
+    func setTimeThroughout(beats: Int, beatType: Int) {
+        guard let first = firstBar else { return }
+        perform(problem: String(localized: "This bar can't be changed that way.")) { try $0.setTimeThroughout(beats: beats, beatType: beatType, firstBar: first) }
     }
 
     func addNote() {
@@ -146,6 +193,9 @@ final class FixModel: ObservableObject {
     @Published private(set) var keyMissing = false
     /// No time signature was read.
     @Published private(set) var timeMissing = false
+    /// The time most bars hold when it isn't the one written: no time signature is
+    /// printed on many old parts, and the conversion then guesses one.
+    @Published private(set) var suggestedTime: (beats: Int, beatType: Int)?
 
     /// The key at the selected bar, or at the start when no bar is selected.
     @Published private(set) var currentKey = 0
@@ -242,10 +292,16 @@ final class FixModel: ObservableObject {
     /// Everything the views show that comes from the whole music, worked out once
     /// per change: what to check, the first bar and clef, and the order of the notes.
     private func readMusic() {
-        wrongBars = edit.barsThatDontAddUp()
+        let survey = edit.barSurvey()
+        wrongBars = survey.wrong
+        shortBars = survey.short
+        let lines = edit.linesInTheWrongClef()
+        if lines != linesInWrongClef { linesInWrongClef = lines }
+        let suggestion = survey.suggestedTime
+        if suggestion?.beats != suggestedTime?.beats || suggestion?.beatType != suggestedTime?.beatType { suggestedTime = suggestion }
         barNumbers = edit.barNumbers()
         keyMissing = !edit.xml.contains("<fifths>")
-        timeMissing = !edit.xml.contains("<beats>")
+        timeMissing = !edit.firstBarHasTime
         order = Self.order(of: edit.xml)
         contexts = Self.contexts(of: edit.xml)
         firstBar = order.bars.first
@@ -480,7 +536,9 @@ final class FixModel: ObservableObject {
             switch word {
             case "key": return .key
             case "time": return .time
-            default: return word.hasPrefix("bar:") ? .bar(String(word.dropFirst(4))) : nil
+            default:
+                if word.hasPrefix("line:") { return .line(String(word.dropFirst(5))) }
+                return word.hasPrefix("bar:") ? .bar(String(word.dropFirst(4))) : nil
             }
         })
     }
@@ -501,6 +559,7 @@ final class FixModel: ObservableObject {
             switch item {
             case .key: "key"
             case .time: "time"
+            case .line(let id): "line:" + id
             case .bar(let id): "bar:" + id
             }
         }.sorted().joined(separator: " ")

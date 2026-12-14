@@ -140,6 +140,13 @@ struct Proofreader: View {
         switch item {
         case .key: String(localized: "Key")
         case .time: String(localized: "Time Signature")
+        case .line(let id):
+            if let line = model.linesInWrongClef.first(where: { $0.bar == id }),
+               let first = model.barNumbers[line.bar], let last = model.barNumbers[line.lastBar] {
+                String(localized: "Bars \(first) to \(last)")
+            } else {
+                String(localized: "Clef")
+            }
         case .bar(let id): model.barNumbers[id].map { String(localized: "Bar \($0)") } ?? String(localized: "Bar")
         }
     }
@@ -147,7 +154,14 @@ struct Proofreader: View {
     private func reason(_ item: FixModel.CheckItem) -> String {
         switch item {
         case .key: return String(localized: "No key was read.")
-        case .time: return String(localized: "No time signature was read.")
+        case .time:
+            guard let suggested = model.suggestedTime else { return String(localized: "No time signature was read.") }
+            if model.timeMissing { return String(localized: "No time signature was read. Most bars hold \(suggested.beats)/\(suggested.beatType).") }
+            let written = model.firstBar.map { model.time(atBar: $0) } ?? (beats: 4, beatType: 4)
+            return String(localized: "Most bars hold \(suggested.beats)/\(suggested.beatType), not \(written.beats)/\(written.beatType).")
+        case .line(let id):
+            guard let line = model.linesInWrongClef.first(where: { $0.bar == id }) else { return "" }
+            return String(localized: "These notes sit far off the staff in the \(line.written.name.lowercased()). They fit the \(line.fits.name.lowercased()).")
         case .bar(let id):
             let time = model.time(atBar: id)
             return String(localized: "The notes don't add up to \(time.beats)/\(time.beatType).")
@@ -167,17 +181,31 @@ struct Proofreader: View {
             }
             .fixedSize()
         case .time:
+            if let suggested = model.suggestedTime {
+                Button("Set \(suggested.beats)/\(suggested.beatType)") { model.setSuggestedTime() }
+                    .fixedSize()
+            }
             Menu {
                 ForEach(0..<FixPanel.times.count, id: \.self) { index in
                     let time = FixPanel.times[index]
-                    Button("\(time.0)/\(time.1)") { model.setTime(beats: time.0, beatType: time.1) }
+                    Button("\(time.0)/\(time.1)") { model.setTimeThroughout(beats: time.0, beatType: time.1) }
                 }
             } label: {
                 Text("Set Time")
             }
             .fixedSize()
-        case .bar:
-            EmptyView()
+        case .line(let id):
+            if let line = model.linesInWrongClef.first(where: { $0.bar == id }) {
+                Button("Use \(line.fits.name) Here") { model.setLineClef(id) }
+                    .help("Write this clef at the start of the line, keeping the notes as they are")
+                    .fixedSize()
+            }
+        case .bar(let id):
+            if model.shortBars.contains(id) {
+                Button("Fill with Rests") { model.fillBar(id) }
+                    .help("Add rests at the end of this bar until it adds up")
+                    .fixedSize()
+            }
         }
     }
 

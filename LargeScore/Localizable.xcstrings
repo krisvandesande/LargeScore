@@ -794,6 +794,16 @@
         }
       }
     },
+    "Add rests at the end of this bar until it adds up": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg rusten toe aan het eind van deze maat tot ze klopt"
+          }
+        }
+      }
+    },
     "Add the music again from the Library, or export it again from the program it was written in.": {
       "localizations": {
         "nl": {
@@ -1050,6 +1060,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bariton"
+          }
+        }
+      }
+    },
+    "Barline": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maatstreep"
           }
         }
       }
@@ -2056,6 +2076,16 @@
         }
       }
     },
+    "Fill with Rests": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanvullen met rusten"
+          }
+        }
+      }
+    },
     "Finger 1": {
       "localizations": {
         "nl": {
@@ -2556,6 +2586,16 @@
         }
       }
     },
+    "Join with Next Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samenvoegen met volgende maat"
+          }
+        }
+      }
+    },
     "Jump": {
       "localizations": {
         "nl": {
@@ -2966,6 +3006,16 @@
         }
       }
     },
+    "Most bars hold %lld/%lld, not %lld/%lld.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De meeste maten bevatten %1$lld/%2$lld, niet %3$lld/%4$lld."
+          }
+        }
+      }
+    },
     "Move all the music to another key": {
       "localizations": {
         "nl": {
@@ -3362,6 +3412,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Er is geen maatsoort gelezen. Klik op de eerste maat om die in te stellen."
+          }
+        }
+      }
+    },
+    "No time signature was read. Most bars hold %lld/%lld.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen maatsoort gelezen. De meeste maten bevatten %1$lld/%2$lld."
           }
         }
       }
@@ -4324,6 +4384,16 @@
         }
       }
     },
+    "Set %lld/%lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld instellen"
+          }
+        }
+      }
+    },
     "Set Key": {
       "localizations": {
         "nl": {
@@ -4680,12 +4750,32 @@
         }
       }
     },
+    "Split Bar After This Note": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maat splitsen na deze noot"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
             "value": "Begin"
+          }
+        }
+      }
+    },
+    "Start a new bar after this note, where the PDF has a barline": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin een nieuwe maat na deze noot, waar de pdf een maatstreep heeft"
           }
         }
       }
@@ -4726,6 +4816,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gestopt"
+          }
+        }
+      }
+    },
+    "Take away the barline after this bar, where the PDF has none": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haal de maatstreep na deze maat weg, waar de pdf er geen heeft"
           }
         }
       }
@@ -5236,6 +5336,26 @@
         }
       }
     },
+    "These bars can't be joined: one has more than one voice, or a repeat sign between them.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze maten kunnen niet samengevoegd worden: een ervan heeft meer dan één stem, of er staat een herhalingsteken tussen."
+          }
+        }
+      }
+    },
+    "These notes sit far off the staff in the %@. They fit the %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze noten staan ver naast de notenbalk in de %1$@. Ze passen in de %2$@."
+          }
+        }
+      }
+    },
     "These words can't be changed.": {
       "localizations": {
         "nl": {
@@ -5282,6 +5402,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dun"
+          }
+        }
+      }
+    },
+    "This bar can't be filled with rests: it has more than one voice.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze maat kan niet met rusten aangevuld worden: ze heeft meer dan één stem."
+          }
+        }
+      }
+    },
+    "This bar can't be split here: it has more than one voice, or no note after this one.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze maat kan hier niet gesplitst worden: ze heeft meer dan één stem, of geen noot na deze."
           }
         }
       }
@@ -5822,6 +5962,16 @@
         }
       }
     },
+    "Use %@ Here": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hier gebruiken"
+          }
+        }
+      }
+    },
     "Use Standard Size": {
       "localizations": {
         "nl": {
@@ -5998,6 +6148,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Woorden boven de maat"
+          }
+        }
+      }
+    },
+    "Write this clef at the start of the line, keeping the notes as they are": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet deze sleutel aan het begin van de regel en laat de noten zoals ze zijn"
           }
         }
       }

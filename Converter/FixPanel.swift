@@ -119,6 +119,10 @@ struct FixPanel: View {
                         .accessibilityLabel(Text("Delete Note"))
                 }
             }
+            field("Bar") {
+                Button("Split Bar After This Note") { model.splitBar() }
+                    .help("Start a new bar after this note, where the PDF has a barline")
+            }
         }
     }
 
@@ -198,6 +202,16 @@ struct FixPanel: View {
                 field("") {
                     Button("Add Note") { model.addNote() }
                 }
+            }
+            if let bar = model.selectedBar, model.shortBars.contains(bar) {
+                field("") {
+                    Button("Fill with Rests") { model.fillBar() }
+                        .help("Add rests at the end of this bar until it adds up")
+                }
+            }
+            field("Barline") {
+                Button("Join with Next Bar") { model.joinBar() }
+                    .help("Take away the barline after this bar, where the PDF has none")
             }
             if model.selectedBarIsRest {
                 field("Bars of Rest") {

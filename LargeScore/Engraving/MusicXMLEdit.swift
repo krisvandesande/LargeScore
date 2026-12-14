@@ -312,16 +312,59 @@ nonisolated struct MusicXMLEdit {
 
     /// Bars whose notes don't add up to the time signature, by id: a pickup bar
     /// (`implicit="yes"`) and the last bar of a part may be short.
-    func barsThatDontAddUp() -> [String] {
+    func barsThatDontAddUp() -> [String] { barSurvey().wrong }
+
+    /// What one pass over the bars finds: the bars whose notes don't add up to the time
+    /// in force, and each full bar's length in quarter notes with the time it was
+    /// measured against (the first and last bars of a part and pickups left out).
+    struct BarSurvey: Equatable {
+        var wrong: [String] = []
+        /// Of the wrong bars, those that hold too little (rests missing), not too much.
+        var short: Set<String> = []
+        var lengths: [(quarters: Double, beats: Int, beatType: Int)] = []
+        static func == (a: BarSurvey, b: BarSurvey) -> Bool {
+            a.wrong == b.wrong && a.lengths.map(\.quarters) == b.lengths.map(\.quarters)
+        }
+
+        /// The time the bars hold when it isn't the time they were written in: a
+        /// recognition program that read no time signature (or none was printed, as in
+        /// an old march book) guesses one, and then every bar looks wrong. Rests it
+        /// missed only ever make a bar shorter, so this is the longest length that at
+        /// least a quarter of the bars share (three at least), when no more than a fifth
+        /// are longer.
+        var suggestedTime: (beats: Int, beatType: Int)? {
+            guard lengths.count >= 4 else { return nil }
+            var counts: [Double: Int] = [:]
+            for l in lengths where l.quarters > 0 { counts[l.quarters, default: 0] += 1 }
+            guard let common = counts.filter({ $0.value * 4 >= lengths.count && $0.value >= 3 }).keys.max() else { return nil }
+            let longer = lengths.filter { $0.quarters > common + 0.001 }.count
+            guard longer * 5 <= lengths.count else { return nil }
+            let time: (Int, Int)
+            if common == common.rounded(), (1...6).contains(Int(common)) {
+                time = (Int(common), 4)
+            } else if (common * 2) == (common * 2).rounded(), [3, 5, 7, 9].contains(Int(common * 2)) {
+                time = (Int(common * 2), 8)
+            } else { return nil }
+            // Already right for most bars: nothing to suggest.
+            let agreeing = lengths.filter { Double($0.beats) * 4 / Double($0.beatType) == common }.count
+            guard agreeing * 2 < lengths.count else { return nil }
+            return time
+        }
+    }
+
+    func barSurvey() -> BarSurvey {
         // One pass through the file, carrying divisions and time from bar to bar: a
         // context worked out afresh for each bar made a long piece take minutes.
+        var survey = BarSurvey()
         var result: [String] = []
+        var firstInPart = true
         var search = xml.startIndex
         var divisions = 1, beats = 4, beatType = 4
         while let start = xml.range(of: "<measure", range: search..<xml.endIndex),
               let end = xml.range(of: "</measure>", range: start.upperBound..<xml.endIndex) {
             if xml.range(of: "<part ", range: search..<start.lowerBound) != nil || xml.range(of: "<part>", range: search..<start.lowerBound) != nil {
                 divisions = 1; beats = 4; beatType = 4
+                firstInPart = true
             }
             let bar = String(xml[start.lowerBound..<end.upperBound])
             search = end.upperBound
@@ -343,9 +386,148 @@ nonisolated struct MusicXMLEdit {
             let lastInPart = xml[end.upperBound...].trimmingPrefixWhitespace().hasPrefix("</part>")
             let wholeBarRest = sums.count == 1 && bar.contains(#"<rest measure="yes""#)
             let wrong = sums.values.contains { $0 > expected + 0.001 || (!implicit && !lastInPart && !wholeBarRest && $0 < expected - 0.001) }
-            if wrong, let id = bar.firstMatch(#"<measure[^>]*\bid="([^"]+)""#) { result.append(id) }
+            if wrong, let id = bar.firstMatch(#"<measure[^>]*\bid="([^"]+)""#) {
+                result.append(id)
+                if !sums.values.contains(where: { $0 > expected + 0.001 }) { survey.short.insert(id) }
+            }
+            if !implicit, !firstInPart, !lastInPart, !wholeBarRest, let longest = sums.values.max() {
+                survey.lengths.append((quarters: (longest / Double(divisions) * 8).rounded() / 8, beats: beats, beatType: beatType))
+            }
+            firstInPart = false
         }
-        return result
+        survey.wrong = result
+        return survey
+    }
+
+    // MARK: Filling a short bar
+
+    /// Rests added at the end of a bar of one voice that holds less than its time: for
+    /// rests the conversion missed (an old print's quarter rests often are). The
+    /// largest plain rests that fit, longest first.
+    mutating func fillBar(_ id: String) throws {
+        guard let range = elementRange("measure", id: id) else { throw Failure.notFound }
+        let bar = String(xml[range])
+        guard !bar.contains("<backup>"), !bar.contains("<forward>") else { throw Failure.cannot }
+        // The divisions and time in force: the last written before this bar's end, in its part.
+        let partStart = xml.range(of: "<part ", options: .backwards, range: xml.startIndex..<range.lowerBound)?.lowerBound ?? xml.startIndex
+        let before = String(xml[partStart..<range.upperBound])
+        let divisions = before.lastMatch(#"<divisions>(\d+)</divisions>"#).flatMap(Int.init) ?? 1
+        let time = (beats: before.lastMatch(#"<beats>(\d+)</beats>"#).flatMap(Int.init) ?? 4,
+                    beatType: before.lastMatch(#"<beat-type>(\d+)</beat-type>"#).flatMap(Int.init) ?? 4)
+        var held = 0.0
+        var position = bar.startIndex
+        while let start = bar.range(of: "<note", range: position..<bar.endIndex),
+              let end = bar.range(of: "</note>", range: start.upperBound..<bar.endIndex) {
+            let note = bar[start.lowerBound..<end.upperBound]
+            position = end.upperBound
+            if note.contains("<chord") || note.contains("<grace") { continue }
+            held += Double(String(note).firstMatch(#"<duration>([^<]*)</duration>"#) ?? "0") ?? 0
+        }
+        var missing = Double(divisions) * 4 * Double(time.beats) / Double(time.beatType) - held
+        guard missing > 0.001 else { throw Failure.cannot }
+        var next = Int(nextID("ls-n").dropFirst(4)) ?? 1
+        var rests = ""
+        for length in [Length.whole, .half, .quarter, .eighth, .sixteenth] {
+            let duration = length.quarters * Double(divisions)
+            guard duration == duration.rounded(), duration > 0 else { continue }
+            while missing >= duration - 0.001 {
+                rests += "\n        <note id=\"ls-n\(next)\"><rest></rest><duration>\(Int(duration))</duration><voice>1</voice><type>\(length.rawValue)</type></note>"
+                next += 1
+                missing -= duration
+            }
+        }
+        guard !rests.isEmpty, let fresh = elementRange("measure", id: id) else { throw Failure.cannot }
+        var newBar = String(xml[fresh])
+        // Before a closing barline (a repeat sign) if the bar has one, else at the end.
+        if let barline = newBar.range(of: #"<barline location="right""#, options: .regularExpression) {
+            newBar.insert(contentsOf: rests + "\n        ", at: barline.lowerBound)
+        } else if let close = newBar.range(of: "</measure>", options: .backwards) {
+            newBar.insert(contentsOf: rests + "\n      ", at: close.lowerBound)
+        }
+        xml.replaceSubrange(fresh, with: newBar)
+    }
+
+    /// One time signature for the whole piece: set at the first bar, every other one
+    /// taken out. For a time the conversion guessed, and put in again further on where
+    /// the PDF has none (a key change read as one).
+    mutating func setTimeThroughout(beats: Int, beatType: Int, firstBar id: String) throws {
+        guard beats > 0, beatType > 0, let range = elementRange("measure", id: id) else { throw Failure.notFound }
+        let partEnd = xml.range(of: "</part>", range: range.upperBound..<xml.endIndex)?.lowerBound ?? xml.endIndex
+        let after = String(xml[range.upperBound..<partEnd])
+            .removingAll(#"<time(?:\s[^>]*)?>[\s\S]*?</time>"#)
+        xml.replaceSubrange(range.upperBound..<partEnd, with: after)
+        try setTime(beats: beats, beatType: beatType, bar: id)
+    }
+
+    /// Whether the first bar of the first part says its time: when it doesn't, the
+    /// engraving falls back to 4/4 there, whatever a later bar says.
+    var firstBarHasTime: Bool {
+        guard let start = xml.range(of: "<measure"),
+              let end = xml.range(of: "</measure>", range: start.upperBound..<xml.endIndex) else { return false }
+        let bar = xml[start.lowerBound..<end.upperBound]
+        let firstNote = bar.range(of: "<note")?.lowerBound ?? bar.endIndex
+        return bar[bar.startIndex..<firstNote].contains("<beats>")
+    }
+
+    // MARK: Splitting and joining bars
+
+    /// Ends the bar after this note (and any chord on it): the notes after it start a new
+    /// bar. For a barline the recognition missed, which leaves several bars in one.
+    /// Bars of one voice only; the bars after it are numbered one higher.
+    mutating func splitBar(after id: String) throws {
+        guard let noteRange = elementRange("note", id: id),
+              let open = xml.range(of: "<measure", options: .backwards, range: xml.startIndex..<noteRange.lowerBound),
+              let close = xml.range(of: "</measure>", range: noteRange.upperBound..<xml.endIndex) else { throw Failure.notFound }
+        let bar = xml[open.lowerBound..<close.upperBound]
+        guard !bar.contains("<backup>"), !bar.contains("<forward>") else { throw Failure.cannot }
+        var cut = noteRange.upperBound
+        while let next = followingNote(cut), xml[next].contains("<chord") { cut = next.upperBound }
+        guard xml[cut..<close.lowerBound].contains("<note") else { throw Failure.cannot }
+        guard let tagEnd = xml.range(of: ">", range: open.lowerBound..<close.lowerBound) else { throw Failure.cannot }
+        let tag = String(xml[open.lowerBound..<tagEnd.upperBound])
+        let number = tag.firstMatch(#"\bnumber="(\d+)""#).flatMap(Int.init)
+        let newID = nextID("ls-m")
+        let newTag = number.map { "<measure number=\"\($0 + 1)\" id=\"\(newID)\">" } ?? "<measure id=\"\(newID)\">"
+        let partEnd = xml.range(of: "</part>", range: close.upperBound..<xml.endIndex)?.lowerBound ?? xml.endIndex
+        var after = String(xml[close.upperBound..<partEnd])
+        after = Self.renumbered(after, by: 1)
+        let firstHalf = String(xml[open.lowerBound..<cut])
+        let secondHalf = String(xml[cut..<close.upperBound])
+        xml.replaceSubrange(open.lowerBound..<partEnd, with: firstHalf + "\n      </measure>\n      " + newTag + secondHalf + after)
+    }
+
+    /// Joins this bar with the next one: for a barline the recognition read where the
+    /// music has none. Bars of one voice only, and not across a repeat; the bars after it
+    /// are numbered one lower.
+    mutating func joinBar(withNext id: String) throws {
+        guard let range = elementRange("measure", id: id),
+              let close = xml.range(of: "</measure>", range: range.lowerBound..<xml.endIndex) else { throw Failure.notFound }
+        let rest = xml[close.upperBound...]
+        let trimmed = rest.drop { $0.isWhitespace }
+        guard trimmed.hasPrefix("<measure"),
+              let nextTagEnd = xml.range(of: ">", range: trimmed.startIndex..<xml.endIndex),
+              let nextClose = xml.range(of: "</measure>", range: nextTagEnd.upperBound..<xml.endIndex) else { throw Failure.cannot }
+        let first = xml[range.lowerBound..<close.upperBound]
+        let second = xml[trimmed.startIndex..<nextClose.upperBound]
+        if [first, second].contains(where: { $0.contains("<backup>") || $0.contains("<forward>") || $0.contains("<repeat ") }) {
+            throw Failure.cannot
+        }
+        let partEnd = xml.range(of: "</part>", range: nextClose.upperBound..<xml.endIndex)?.lowerBound ?? xml.endIndex
+        let after = Self.renumbered(String(xml[nextClose.upperBound..<partEnd]), by: -1)
+        // The first bar's own closing barline goes: the two are one bar now.
+        var firstBody = String(xml[range.lowerBound..<close.lowerBound])
+        firstBody = firstBody.removingAll(#"<barline location="right">[\s\S]*?</barline>"#)
+        let secondBody = String(xml[nextTagEnd.upperBound..<nextClose.upperBound])
+            .removingAll(#"<barline location="left">[\s\S]*?</barline>"#)
+        xml.replaceSubrange(range.lowerBound..<partEnd, with: firstBody + secondBody + after)
+    }
+
+    /// The bar numbers in this stretch of a part moved by `by`.
+    static func renumbered(_ text: String, by: Int) -> String {
+        text.replacingMatches(of: #"(<measure\b[^>]*>)"#) { tag in
+            guard let n = tag.firstMatch(#"\bnumber="(\d+)""#).flatMap(Int.init) else { return tag }
+            return tag.replacingFirst(#"\bnumber="\d+""#, with: "number=\"\(n + by)\"")
+        }
     }
 
     // MARK: Adding and deleting notes
@@ -844,6 +1026,12 @@ nonisolated extension String {
         return copy
     }
 
+    /// Every whole match of the pattern.
+    func allMatches(_ pattern: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        return regex.matches(in: self, range: NSRange(startIndex..., in: self)).compactMap { Range($0.range, in: self).map { String(self[$0]) } }
+    }
+
     func removingAll(_ pattern: String) -> String {
         replacingOccurrences(of: pattern, with: "", options: .regularExpression)
     }
@@ -1193,6 +1381,9 @@ extension MusicXMLEdit {
         guard let start = elementRange("measure", id: id) else { throw Failure.notFound }
         let old = self.clef(atBar: id)
         let shift = clef.middleLine - old.middleLine
+        // Lines whose notes were read in another clef than the one written (none found
+        // at their start) aren't moved: they get their own clef, keeping their pitches.
+        let wrongLines = Set(linesInTheWrongClef().map(\.bar))
         var fifths = key(atBar: id)
         let partEnd = xml.range(of: "</part>", range: start.lowerBound..<xml.endIndex)?.lowerBound ?? xml.endIndex
         let tail = String(xml[start.lowerBound..<partEnd])
@@ -1203,6 +1394,9 @@ extension MusicXMLEdit {
               let close = tail.range(of: "</measure>", range: open.upperBound..<tail.endIndex) {
             var bar = String(tail[open.lowerBound..<close.upperBound])
             let written = bar.firstMatch(#"(<clef(?:\s[^>]*)?>[\s\S]*?</clef>)"#)
+            if !first, let barID = bar.firstMatch(#"<measure[^>]*\bid="([^"]+)""#), wrongLines.contains(barID) {
+                break    // A line read in another clef: the proofreader asks about it.
+            }
             if !first, let written,
                let sign = written.firstMatch(#"<sign>\s*([A-Z]+)\s*</sign>"#),
                Clef(sign: sign, line: written.firstMatch(#"<line>\s*(\d)\s*</line>"#).flatMap(Int.init)) != old {
@@ -1226,6 +1420,12 @@ extension MusicXMLEdit {
                     }
                     return note.replacingFirst(#"<pitch>[\s\S]*?</pitch>"#, with: moved.xml)
                 }
+                // A rest placed at a height (display-step and -octave) keeps its place on
+                // the staff too: left as it was, a rest read in the wrong clef floated
+                // far above or below the staff in the right one.
+                bar = bar.replacingMatches(of: #"(<rest\b[^>]*>[\s\S]*?</rest>)"#) { rest in
+                    Self.restMoved(rest, by: shift)
+                }
                 bar = Self.spelled(bar, fifths: fifths)
             }
             out += bar
@@ -1234,5 +1434,112 @@ extension MusicXMLEdit {
         }
         out += tail[cursor..<tail.endIndex]
         xml.replaceSubrange(start.lowerBound..<partEnd, with: out)
+    }
+
+    /// A line of music whose notes sit far outside the staff in the clef written for it
+    /// but on the staff in another: the recognition found no clef at the start of the
+    /// line, read its pitches in one clef and wrote the clef of the line before.
+    struct LineInWrongClef: Equatable {
+        /// The line's first and last bars.
+        var bar: String
+        var lastBar: String
+        var written: Clef
+        var fits: Clef
+    }
+
+    /// The lines (systems, as the PDF has them) of the first part whose notes don't fit
+    /// their written clef but fit another, at least four notes each.
+    func linesInTheWrongClef() -> [LineInWrongClef] {
+        // Each line: its bars, the clef in force at its start, and its notes' places
+        // counted in letter names from C0.
+        struct Line { var bars: [String] = []; var clef = Clef.treble; var places: [Int] = [] }
+        var lines: [Line] = []
+        var clef = Clef.treble
+        var search = xml.startIndex
+        let partEnd = xml.range(of: "</part>")?.lowerBound ?? xml.endIndex
+        while let open = xml.range(of: "<measure", range: search..<partEnd),
+              let close = xml.range(of: "</measure>", range: open.upperBound..<partEnd) {
+            search = close.upperBound
+            let bar = String(xml[open.lowerBound..<close.upperBound])
+            guard let id = bar.firstMatch(#"<measure[^>]*\bid="([^"]+)""#) else { continue }
+            let firstNote = bar.range(of: "<note")?.lowerBound ?? bar.endIndex
+            let head = String(bar[bar.startIndex..<firstNote])
+            if let written = head.firstMatch(#"(<clef(?:\s[^>]*)?>[\s\S]*?</clef>)"#),
+               let sign = written.firstMatch(#"<sign>\s*([A-Z]+)\s*</sign>"#),
+               let c = Clef(sign: sign, line: written.firstMatch(#"<line>\s*(\d)\s*</line>"#).flatMap(Int.init)) { clef = c }
+            if lines.isEmpty || head.contains(#"new-system="yes""#) || head.contains(#"new-page="yes""#) {
+                lines.append(Line(clef: clef))
+            }
+            lines[lines.count - 1].bars.append(id)
+            for note in bar.allMatches(#"<note\b[\s\S]*?</note>"#) where !note.contains("<rest") {
+                if let pitch = Pitch(note), let index = Pitch.steps.firstIndex(of: pitch.step) {
+                    lines[lines.count - 1].places.append(pitch.octave * 7 + index)
+                }
+            }
+            // A clef later in the bar is in force from the next bar on.
+            if let written = bar.lastMatch(#"(<clef(?:\s[^>]*)?>[\s\S]*?</clef>)"#),
+               let sign = written.firstMatch(#"<sign>\s*([A-Z]+)\s*</sign>"#),
+               let c = Clef(sign: sign, line: written.firstMatch(#"<line>\s*(\d)\s*</line>"#).flatMap(Int.init)) { clef = c }
+        }
+        return lines.compactMap { line in
+            guard line.places.count >= 4, let first = line.bars.first, let last = line.bars.last else { return nil }
+            let sorted = line.places.sorted()
+            let median = sorted[sorted.count / 2]
+            // The staff spans four letter names either side of its middle line; low or
+            // high brass parts sit a ledger line or two off it, so only a line whose
+            // middle note is more than two ledger lines off counts, and another clef
+            // must put it on the staff, well nearer the middle.
+            let off = abs(median - line.clef.middleLine)
+            guard off > 8 else { return nil }
+            let fitting = Clef.allCases.filter { $0 != line.clef && abs(median - $0.middleLine) <= 4 && off - abs(median - $0.middleLine) >= 6 }
+            guard let best = fitting.min(by: { abs(median - $0.middleLine) < abs(median - $1.middleLine) }) else { return nil }
+            return LineInWrongClef(bar: first, lastBar: last, written: line.clef, fits: best)
+        }
+    }
+
+    /// Writes this clef at the start of a line without moving its notes (they were read
+    /// in this clef), and the clef that was in force again after the line, so what
+    /// follows stays as it was.
+    mutating func setLineClef(_ line: LineInWrongClef) throws {
+        guard let start = elementRange("measure", id: line.bar) else { throw Failure.notFound }
+        var bar = String(xml[start])
+        bar = Self.writingClef(line.fits, in: bar)
+        xml.replaceSubrange(start, with: bar)
+        guard let last = elementRange("measure", id: line.lastBar),
+              let nextOpen = xml.range(of: "<measure", range: last.upperBound..<xml.endIndex),
+              !xml[last.upperBound..<nextOpen.lowerBound].contains("</part>"),
+              let nextClose = xml.range(of: "</measure>", range: nextOpen.upperBound..<xml.endIndex) else { return }
+        var next = String(xml[nextOpen.lowerBound..<nextClose.upperBound])
+        let firstNote = next.range(of: "<note")?.lowerBound ?? next.endIndex
+        guard !next[next.startIndex..<firstNote].contains("<clef") else { return }
+        next = Self.writingClef(line.written, in: next)
+        xml.replaceSubrange(nextOpen.lowerBound..<nextClose.upperBound, with: next)
+    }
+
+    /// The bar with this clef before its first note: an existing one replaced, else
+    /// added to its attributes.
+    static func writingClef(_ clef: Clef, in bar: String) -> String {
+        let firstNote = bar.range(of: "<note")?.lowerBound ?? bar.endIndex
+        if let existing = bar.range(of: #"<clef(?:\s[^>]*)?>[\s\S]*?</clef>"#, options: .regularExpression),
+           existing.upperBound <= firstNote {
+            var copy = bar
+            copy.replaceSubrange(existing, with: clef.xml)
+            return copy
+        }
+        return addAttribute(clef.xml, before: ["<staff-details", "<transpose", "<directive", "<measure-style"], to: bar)
+    }
+
+    /// A rest's display position moved by this many lines and spaces (letter names).
+    static func restMoved(_ rest: String, by shift: Int) -> String {
+        guard shift != 0,
+              let step = rest.firstMatch(#"<display-step>\s*([A-G])\s*</display-step>"#)?.first,
+              let octave = rest.firstMatch(#"<display-octave>\s*(-?\d+)\s*</display-octave>"#).flatMap(Int.init),
+              let index = Pitch.steps.firstIndex(of: step) else { return rest }
+        let moved = octave * 7 + index + shift
+        let newOctave = Int((Double(moved) / 7).rounded(.down))
+        let newStep = Pitch.steps[moved - newOctave * 7]
+        return rest
+            .replacingFirst(#"<display-step>\s*[A-G]\s*</display-step>"#, with: "<display-step>\(newStep)</display-step>")
+            .replacingFirst(#"<display-octave>\s*-?\d+\s*</display-octave>"#, with: "<display-octave>\(newOctave)</display-octave>")
     }
 }
