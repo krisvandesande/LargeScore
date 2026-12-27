@@ -373,7 +373,6 @@ private struct AddPiecesSheet: View {
     @Environment(ImportCoordinator.self) private var importer
     @State private var chosen: Set<UUID> = []
     @State private var search = ""
-    @State private var showOthers = false
     @State private var choosingFiles = false
     /// Worked out when the library, the part or the search changes.
     @State private var grouping = LibraryGrouping()
@@ -445,7 +444,7 @@ private struct AddPiecesSheet: View {
 
     private var list: some View {
         List {
-            if grouping.sections.isEmpty && grouping.others.isEmpty {
+            if grouping.sections.isEmpty {
                 Text("Nothing found")
                     .foregroundStyle(Palette.quiet)
                     .air(.vertical, 8)
@@ -462,33 +461,6 @@ private struct AddPiecesSheet: View {
                             .foregroundStyle(Color(uiColor: .label))
                             .accessibilityAddTraits(.isHeader)
                     }
-                }
-            }
-            if !grouping.others.isEmpty {
-                Section {
-                    if showOthers {
-                        ForEach(grouping.others) { row in
-                            if let score = byID[row.id] { pieceRow(row, score: score) }
-                        }
-                    }
-                } header: {
-                    Button {
-                        withAnimation { showOthers.toggle() }
-                    } label: {
-                        HStack(spacing: 12) {
-                            // Opens in place: a filled triangle, pointing in, down when open.
-                            DisclosureTriangle(expanded: showOthers)
-                            Text("Other Parts")
-                            Text(verbatim: "\(grouping.others.count)").foregroundStyle(.secondary)
-                        }
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(Color(uiColor: .label))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(verbatim: String(AttributedString(localized: "Other Parts, ^[\(grouping.others.count) piece](inflect: true)").characters)))
-                    .accessibilityValue(Text(showOthers ? "Shown" : "Hidden"))
                 }
             }
         }

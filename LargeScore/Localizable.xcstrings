@@ -2366,16 +2366,6 @@
         }
       }
     },
-    "Hidden": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verborgen"
-          }
-        }
-      }
-    },
     "Hide details": {
       "localizations": {
         "nl": {
@@ -2606,12 +2596,12 @@
         }
       }
     },
-    "Jump to Letter": {
+    "Jump to %@": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naar letter"
+            "value": "Ga naar %@"
           }
         }
       }
@@ -2752,16 +2742,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Large Score kiest je partij uit elk stuk."
-          }
-        }
-      }
-    },
-    "Large Score shows this part first; other parts of the same piece go under Other Parts.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Large Score toont deze partij eerst; andere partijen van hetzelfde stuk staan onder Andere partijen."
           }
         }
       }
@@ -3232,6 +3212,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Er is nieuwe muziek in de map Large Score aangekomen. Kies de partij die je speelt."
+          }
+        }
+      }
+    },
+    "New music opens on this part, and the Library lists it first among the parts of a piece.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe muziek opent op deze partij, en de bibliotheek zet ze eerst bij de partijen van een stuk."
           }
         }
       }
@@ -3736,38 +3726,6 @@
         }
       }
     },
-    "Other Parts": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere partijen"
-          }
-        }
-      }
-    },
-    "Other Parts, ^[%lld piece](inflect: true)": {
-      "localizations": {
-        "nl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Andere partijen, %lld stuk"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Andere partijen, %lld stukken"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Page %lld": {
       "localizations": {
         "nl": {
@@ -3860,16 +3818,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partijen"
-          }
-        }
-      }
-    },
-    "Parts other than your own, of pieces whose own part is in the library.": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere partijen dan de jouwe, van stukken waarvan jouw partij in de bibliotheek staat."
           }
         }
       }
@@ -4610,16 +4558,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toon details"
-          }
-        }
-      }
-    },
-    "Shown": {
-      "localizations": {
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getoond"
           }
         }
       }

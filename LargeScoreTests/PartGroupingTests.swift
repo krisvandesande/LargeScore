@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import LargeScore
 
@@ -32,15 +33,21 @@ struct PartGroupingTests {
         #expect(PartGrouping.parse("Ameezing Medley 4 Trombone in Bb 1").key == "bb")
     }
 
-    @Test func otherPartsGoAsideOnlyWhenMyPartIsThere() {
-        let pieces = [(id: 1, title: "Copacabana-(Trombone 1)"), (id: 2, title: "Copacabana-(Trombone 2)"),
-                      (id: 3, title: "De Postkoets-(Stem  3  in Bb)"), (id: 4, title: "Cherie-(Trbn)"),
-                      (id: 5, title: "Ameezing Medley 4 Trombone in C 1"), (id: 6, title: "Ameezing Medley 4 Trombone in Bb 2")]
-        let split = PartGrouping.split(pieces, myPart: 1)
-        #expect(split.others == [2])
-        #expect(split.shown == [1, 3, 4, 5, 6])
-        // Playing part 2: part 1 of Copacabana goes aside instead.
-        #expect(PartGrouping.split(pieces, myPart: 2).others == [1])
+    /// Every part under its own letter, the parts of a piece together, the player's first.
+    @Test func partsStandTogetherUnderTheirLetter() {
+        let titles = ["Copacabana-(Trombone 2)", "Cherie-(Trbn)", "Copacabana-(Trombone 1)",
+                      "Borsicka-Polka-Trombone", "Copacabana-(Trombone 3)", "Alaaf 1-(Trombone 2 in Bb)",
+                      "49. Reiter-Marsch", "64 Gloria", "25 OR 6 TO 4", "1812"]
+        let ids = titles.map { _ in UUID() }
+        let items = zip(ids, titles).map { (id: $0, title: $1, composer: String?.none) }
+        let grouping = LibraryGrouping(items, myPart: 2, sort: .title)
+        // Numbers in front are passed over; a title with no letter goes under #, last.
+        #expect(grouping.sections.map(\.key) == ["A", "B", "C", "G", "O", "R", "#"])
+        let names = { (key: String) in grouping.sections.first { $0.key == key }!.rows.map { titles[ids.firstIndex(of: $0.id)!] } }
+        #expect(names("C") == ["Cherie-(Trbn)", "Copacabana-(Trombone 2)", "Copacabana-(Trombone 1)", "Copacabana-(Trombone 3)"])
+        #expect(names("R") == ["49. Reiter-Marsch"])
+        // A part that isn't the player's still has its letter.
+        #expect(names("A") == ["Alaaf 1-(Trombone 2 in Bb)"])
     }
 
     /// The letter strip, as in Apple Music: every letter shown, an empty one goes on to
@@ -51,8 +58,8 @@ struct PartGroupingTests {
         #expect(LetterIndex.target(for: "A", available: have) == "B")
         #expect(LetterIndex.target(for: "D", available: have) == "D")
         #expect(LetterIndex.target(for: "E", available: have) == "M")
-        #expect(LetterIndex.all.first == "#")
-        #expect(LetterIndex.target(for: "Z", available: have) == "M")
+        #expect(LetterIndex.all.last == "#")
+        #expect(LetterIndex.target(for: "Z", available: have) == "#")
         #expect(LetterIndex.target(for: "#", available: ["B"]) == "B")
         #expect(LetterIndex.target(for: "Z", available: ["B", "D"]) == "D")
         #expect(LetterIndex.target(for: "A", available: []) == nil)

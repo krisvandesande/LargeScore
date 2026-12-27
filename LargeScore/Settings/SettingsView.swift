@@ -84,7 +84,7 @@ struct SettingsView: View {
                     .accessibilityValue(Text(Self.languageName))
                     .accessibilityHint("Opens Large Score in the Settings app, where the language is chosen.")
                 } footer: {
-                    Text("Large Score shows this part first; other parts of the same piece go under Other Parts.")
+                    Text("New music opens on this part, and the Library lists it first among the parts of a piece.")
                         .formNote()
                 }
                 Section {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The letters down the right edge, as in Apple Music: # and A to Z always shown, a tap
+/// The letters down the right edge, as in Apple Music: A to Z and # always shown, a tap
 /// or a finger sliding along them jumps to the first piece at that letter (or the next
 /// letter that has one). VoiceOver hears one adjustable control: swipe up or down to
 /// move a letter.
@@ -12,8 +12,8 @@ struct LetterIndex: View {
     @State private var current: String?
     @ScaledMetric(relativeTo: .title3) private var letterSize: CGFloat = 20
 
-    /// # first: titles starting with a number come before the letters in the library.
-    static let all = ["#"] + (UnicodeScalar("A").value...UnicodeScalar("Z").value).map { String(UnicodeScalar($0)!) }
+    /// # last, for titles without a letter (numbers in front of a title are passed over).
+    static let all = (UnicodeScalar("A").value...UnicodeScalar("Z").value).map { String(UnicodeScalar($0)!) } + ["#"]
 
     /// Where a letter takes you: itself if it has pieces, else the next letter that does,
     /// else the last one before it.

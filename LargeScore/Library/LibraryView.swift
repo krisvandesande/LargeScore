@@ -88,7 +88,6 @@ private struct LibraryGrid: View {
     @Binding var selecting: Bool
     @State private var selection: Set<UUID> = []
     @State private var deletingMany = false
-    @State private var showOthers = false
     /// Letters, other parts, facts and lookups, worked out when the library changes,
     /// not every redraw.
     @State private var shelf = LibraryShelf()
@@ -156,7 +155,9 @@ private struct LibraryGrid: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: min(cardWidth, 600)), spacing: 24, alignment: .top)], spacing: 24) {
-                            ForEach(scores) { score in
+                            // The list's order (numbers in front passed over, parts together);
+                            // the store's until the shelf is worked out.
+                            ForEach(shelf.cards.isEmpty ? scores : shelf.cards) { score in
                                 card(score).id(score.id)
                             }
                         }
@@ -306,7 +307,7 @@ private struct LibraryGrid: View {
     }
 
     /// One row a piece, grouped by first letter, with a strip of letters to jump by.
-    /// Other parts of pieces whose own part is there wait, closed, at the end.
+    /// Every part is under its own letter, the player's part first.
     private var list: some View {
         let byID = shelf.byID
         let letters = shelf.letters
@@ -325,37 +326,6 @@ private struct LibraryGrid: View {
                                 .foregroundStyle(Color(uiColor: .label))
                                 .accessibilityAddTraits(.isHeader)
                         }
-                    }
-                }
-                if !grouping.others.isEmpty {
-                    Section {
-                        if showOthers {
-                            ForEach(grouping.others) { row in
-                                if let score = byID[row.id] { listRow(row, score: score) }
-                            }
-                        }
-                    } header: {
-                        Button {
-                            withAnimation { showOthers.toggle() }
-                        } label: {
-                            HStack(spacing: 12) {
-                                // Opens in place: a filled triangle, pointing in, down when open.
-                                Image(systemName: showOthers ? "arrowtriangle.down.fill" : "arrowtriangle.right.fill")
-                                    .font(.body)
-                                    .accessibilityHidden(true)
-                                Text("Other Parts")
-                                Text(verbatim: "\(grouping.others.count)").foregroundStyle(.secondary)
-                            }
-                            .font(.title2.weight(.bold))
-                            // A list header dims its contents; this one is a control in the text colour.
-                            .foregroundStyle(Color(uiColor: .label))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(verbatim: String(AttributedString(localized: "Other Parts, ^[\(grouping.others.count) piece](inflect: true)").characters)))
-                        .accessibilityValue(Text(showOthers ? "Shown" : "Hidden"))
-                        .accessibilityHint(Text("Parts other than your own, of pieces whose own part is in the library."))
                     }
                 }
             }
@@ -383,7 +353,7 @@ private struct LibraryGrid: View {
             .toolbar {
                 if selecting {
                     ToolbarItemGroup(placement: .bottomBar) {
-                        let all = showOthers ? shelf.allIDs : shelf.mainIDs
+                        let all = shelf.allIDs
                         Button(selection.isSuperset(of: all) && !all.isEmpty ? "Deselect All" : "Select All") {
                             selection = selection.isSuperset(of: all) ? [] : all
                         }
@@ -967,11 +937,11 @@ struct LibraryShelf {
     var facts: [UUID: [PieceFacts.Fact]] = [:]
     var flagged: [UUID: Int] = [:]
     var letters: [String] = []
-    /// Cards: every piece in the store's order, so a letter goes to its first card.
+    /// Cards: every piece in the list's order, so a letter goes to its first card.
+    var cards: [Score] = []
     var cardLetters: [String] = []
     var firstCard: [String: UUID] = [:]
-    /// For Select All: the pieces shown, without and with Other Parts.
-    var mainIDs: Set<UUID> = []
+    /// For Select All: every piece shown.
     var allIDs: Set<UUID> = []
 
     init() {}
@@ -982,15 +952,11 @@ struct LibraryShelf {
         grouping = LibraryGrouping(live.map { (id: $0.id, title: $0.shownTitle, composer: $0.composer) }, myPart: myPart, sort: sort)
         byID = Dictionary(live.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         letters = grouping.sections.map(\.key).filter { !$0.isEmpty }
-        if sort != .recentlyPlayed {
-            for score in live {
-                let key = sort == .composer ? LibraryGrouping.letter(score.composer ?? "")
-                    : LibraryGrouping.letter(PartGrouping.parse(score.shownTitle).name)
-                if firstCard[key] == nil { firstCard[key] = score.id; cardLetters.append(key) }
-            }
+        cards = grouping.order.compactMap { byID[$0] }
+        for section in grouping.sections where !section.key.isEmpty {
+            if let first = section.rows.first { firstCard[section.key] = first.id; cardLetters.append(section.key) }
         }
-        mainIDs = Set(grouping.sections.flatMap { $0.rows.map(\.id) })
-        allIDs = mainIDs.union(grouping.others.map(\.id))
+        allIDs = Set(grouping.sections.flatMap { $0.rows.map(\.id) })
         // Which programmes each piece is in, from the few programmes rather than from
         // every piece's entries.
         var inProgrammes: [UUID: [String]] = [:]
@@ -1014,7 +980,9 @@ struct LibraryShelf {
 }
 
 /// The library's sections: by first letter of the name (by composer when sorted so),
-/// one plain section when sorted by last played; other parts apart.
+/// one plain section when sorted by last played. Numbers in front of a title are
+/// passed over ("49. Reiter-Marsch" is under R). Every part of a piece sits under its
+/// own letter, next to the others: the player's part first, then by number.
 struct LibraryGrouping {
     struct Row: Identifiable, Hashable {
         var id: UUID
@@ -1023,35 +991,61 @@ struct LibraryGrouping {
     }
 
     var sections: [(key: String, rows: [Row])] = []
-    var others: [Row] = []
+    /// Every row in the order shown, for the cards.
+    var order: [UUID] { sections.flatMap { $0.rows.map(\.id) } }
 
     init() {}
 
     init(_ items: [(id: UUID, title: String, composer: String?)], myPart: Int, sort: LibraryView.Sort) {
-        let split = PartGrouping.split(items.map { (id: $0.id, title: $0.title) }, myPart: myPart)
-        let aside = Set(split.others)
-        var keys: [String] = []
-        var rows: [String: [Row]] = [:]
-        for item in items {
+        let rows = items.map { item in
             let parsed = PartGrouping.parse(item.title)
-            let row = Row(id: item.id, name: parsed.name, part: parsed.part)
-            if aside.contains(item.id) { others.append(row); continue }
-            let key: String = switch sort {
-            case .title: Self.letter(parsed.name)
-            case .composer: Self.letter(item.composer ?? "")
-            case .recentlyPlayed: ""
-            }
-            if rows[key] == nil { keys.append(key) }
-            rows[key, default: []].append(row)
+            return Row(id: item.id, name: parsed.name, part: parsed.part)
         }
-        sections = keys.map { (key: $0, rows: rows[$0] ?? []) }
+        switch sort {
+        case .recentlyPlayed:
+            sections = rows.isEmpty ? [] : [(key: "", rows: rows)]
+        case .composer:
+            // The store's order (composer, then title), sectioned by the composer's letter.
+            var keys: [String] = [], byKey: [String: [Row]] = [:]
+            for (row, item) in zip(rows, items) {
+                let key = Self.letter(item.composer ?? "")
+                if byKey[key] == nil { keys.append(key) }
+                byKey[key, default: []].append(row)
+            }
+            sections = keys.map { (key: $0, rows: byKey[$0] ?? []) }
+        case .title:
+            var byKey: [String: [Row]] = [:]
+            for row in Self.partsTogether(rows, myPart: myPart) {
+                byKey[Self.letter(row.name), default: []].append(row)
+            }
+            sections = LetterIndex.all.compactMap { key in byKey[key].map { (key: key, rows: $0) } }
+        }
     }
 
-    /// "A" to "Z" by the name's first letter, accents ignored; "#" for anything else.
+    /// By name without the numbers in front, then the player's part, then the other
+    /// parts by number; the store's order otherwise.
+    static func partsTogether(_ rows: [Row], myPart: Int) -> [Row] {
+        let names = rows.map { sortName($0.name) }
+        return rows.indices.sorted { a, b in
+            let byName = names[a].localizedStandardCompare(names[b])
+            if byName != .orderedSame { return byName == .orderedAscending }
+            let rank = { (row: Row) in row.part == myPart ? 0 : (row.part ?? 0) + 1 }
+            if rank(rows[a]) != rank(rows[b]) { return rank(rows[a]) < rank(rows[b]) }
+            return a < b
+        }.map { rows[$0] }
+    }
+
+    /// The name from its first letter on: "49. Reiter-Marsch" sorts as "Reiter-Marsch".
+    static func sortName(_ name: String) -> String {
+        guard let first = name.firstIndex(where: \.isLetter) else { return name }
+        return String(name[first...])
+    }
+
+    /// "A" to "Z" by the name's first letter, numbers and signs in front passed over and
+    /// accents ignored; "#" when there is no letter from A to Z.
     static func letter(_ text: String) -> String {
-        guard let first = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).first(where: { !$0.isWhitespace }),
-              first.isLetter, first.isASCII else { return "#" }
+        guard let first = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).first(where: \.isLetter),
+              first.isASCII else { return "#" }
         return String(first).uppercased()
     }
 }
-

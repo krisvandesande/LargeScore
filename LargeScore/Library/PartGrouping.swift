@@ -1,8 +1,8 @@
 import Foundation
 
 /// A piece's name, part number and key as its title gives them: "Alexander's Ragtime
-/// Band-Trombone_2" is Alexander's Ragtime Band, part 2. Used to keep the parts a
-/// player doesn't play out of the way when another part of the same piece is there.
+/// Band-Trombone_2" is Alexander's Ragtime Band, part 2. Used to list the parts of a
+/// piece together, the player's part first.
 /// Free of SwiftUI so it can be tested on real names.
 nonisolated enum PartGrouping {
     /// Words that start a part's description in a file or title.
@@ -64,19 +64,5 @@ nonisolated enum PartGrouping {
         out = out.replacingOccurrences(of: "_", with: " ")
         out = out.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         return out.trimmingCharacters(in: CharacterSet(charactersIn: " -–(._"))
-    }
-
-    /// Which pieces to show and which to keep aside as other parts. A piece is kept
-    /// aside only when another version of it (same name and key) is the player's part;
-    /// a piece that exists in one part only always shows, whatever its number.
-    static func split<ID: Hashable>(_ pieces: [(id: ID, title: String)], myPart: Int) -> (shown: [ID], others: [ID]) {
-        let parsed = pieces.map { (id: $0.id, info: parse($0.title)) }
-        let groups = Dictionary(grouping: parsed) { "\($0.info.name.lowercased())|\($0.info.key ?? "")" }
-        var aside = Set<ID>()
-        for (_, members) in groups where members.count > 1 {
-            guard members.contains(where: { $0.info.part == myPart }) else { continue }
-            for member in members where member.info.part != nil && member.info.part != myPart { aside.insert(member.id) }
-        }
-        return (pieces.map(\.id).filter { !aside.contains($0) }, pieces.map(\.id).filter { aside.contains($0) })
     }
 }
