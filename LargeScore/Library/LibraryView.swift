@@ -153,14 +153,25 @@ private struct LibraryGrid: View {
             } else if layout == .list {
                 list
             } else {
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: min(cardWidth, 600)), spacing: 24, alignment: .top)], spacing: 24) {
-                        ForEach(scores) { score in
-                            card(score)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: min(cardWidth, 600)), spacing: 24, alignment: .top)], spacing: 24) {
+                            ForEach(scores) { score in
+                                card(score).id(score.id)
+                            }
+                        }
+                        .air(.horizontal, 48)
+                        .air(.vertical, 24)
+                    }
+                    // Clear of the letters.
+                    .contentMargins(.trailing, shelf.cardLetters.count > 1 ? 12 : 0, for: .scrollContent)
+                    .overlay(alignment: .trailing) {
+                        if shelf.cardLetters.count > 1 {
+                            LetterIndex(available: shelf.cardLetters) { letter in
+                                if let id = shelf.firstCard[letter] { proxy.scrollTo(id, anchor: .top) }
+                            }
                         }
                     }
-                    .air(.horizontal, 48)
-                    .air(.vertical, 24)
                 }
                 // Pull down to look for new music now.
                 .refreshable { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) }
@@ -360,7 +371,13 @@ private struct LibraryGrid: View {
             }
             .contentMargins(.trailing, letters.count > 1 ? 56 : 0, for: .scrollContent)
             .overlay(alignment: .trailing) {
-                if letters.count > 1, !selecting { letterStrip(letters, proxy: proxy) }
+                if letters.count > 1, !selecting {
+                    LetterIndex(available: letters) { letter in
+                        if let first = grouping.sections.first(where: { $0.key == letter })?.rows.first {
+                            proxy.scrollTo(first.id, anchor: .top)
+                        }
+                    }
+                }
             }
             .refreshable { await folder.look(instruments: settings.instruments, myPart: settings.myPart, context: context, importer: importer) }
             .toolbar {
@@ -439,33 +456,6 @@ private struct LibraryGrid: View {
         .accessibilityAction(named: Text("Edit Details")) { editingDetails = score }
         .accessibilityAction(named: Text("Fix Notes")) { fixing = score }
         .accessibilityAction(named: Text("Delete")) { askToDelete(score) }
-    }
-
-    /// The letters down the right edge: a tap jumps to that letter's first piece.
-    private func letterStrip(_ letters: [String], proxy: ScrollViewProxy) -> some View {
-        GeometryReader { geometry in
-            let height = min(44, (geometry.size.height - 16) / CGFloat(max(letters.count, 1)))
-            VStack(spacing: 0) {
-                ForEach(letters, id: \.self) { letter in
-                    Button {
-                        if let first = grouping.sections.first(where: { $0.key == letter })?.rows.first {
-                            withAnimation { proxy.scrollTo(first.id, anchor: .top) }
-                        }
-                    } label: {
-                        Text(verbatim: letter)
-                            .font(.headline)
-                            .frame(width: 44, height: height)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Palette.accent)
-                    .accessibilityLabel(Text("Jump to \(letter)"))
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(width: 48)
-        .padding(.trailing, 4)
     }
 
     /// What can be done with a piece: the card's and the list row's menu.
@@ -977,6 +967,9 @@ struct LibraryShelf {
     var facts: [UUID: [PieceFacts.Fact]] = [:]
     var flagged: [UUID: Int] = [:]
     var letters: [String] = []
+    /// Cards: every piece in the store's order, so a letter goes to its first card.
+    var cardLetters: [String] = []
+    var firstCard: [String: UUID] = [:]
     /// For Select All: the pieces shown, without and with Other Parts.
     var mainIDs: Set<UUID> = []
     var allIDs: Set<UUID> = []
@@ -989,6 +982,13 @@ struct LibraryShelf {
         grouping = LibraryGrouping(live.map { (id: $0.id, title: $0.shownTitle, composer: $0.composer) }, myPart: myPart, sort: sort)
         byID = Dictionary(live.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         letters = grouping.sections.map(\.key).filter { !$0.isEmpty }
+        if sort != .recentlyPlayed {
+            for score in live {
+                let key = sort == .composer ? LibraryGrouping.letter(score.composer ?? "")
+                    : LibraryGrouping.letter(PartGrouping.parse(score.shownTitle).name)
+                if firstCard[key] == nil { firstCard[key] = score.id; cardLetters.append(key) }
+            }
+        }
         mainIDs = Set(grouping.sections.flatMap { $0.rows.map(\.id) })
         allIDs = mainIDs.union(grouping.others.map(\.id))
         // Which programmes each piece is in, from the few programmes rather than from

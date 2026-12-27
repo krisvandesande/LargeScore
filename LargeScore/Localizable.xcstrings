@@ -2606,12 +2606,12 @@
         }
       }
     },
-    "Jump to %@": {
+    "Jump to Letter": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ga naar %@"
+            "value": "Naar letter"
           }
         }
       }

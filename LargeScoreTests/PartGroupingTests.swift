@@ -42,4 +42,19 @@ struct PartGroupingTests {
         // Playing part 2: part 1 of Copacabana goes aside instead.
         #expect(PartGrouping.split(pieces, myPart: 2).others == [1])
     }
+
+    /// The letter strip, as in Apple Music: every letter shown, an empty one goes on to
+    /// the next letter with pieces, past the end back to the last.
+    @Test func letterIndexJumpsToTheNearestLetterWithPieces() {
+        let have = ["B", "D", "M", "#"]
+        #expect(LetterIndex.all.count == 27)
+        #expect(LetterIndex.target(for: "A", available: have) == "B")
+        #expect(LetterIndex.target(for: "D", available: have) == "D")
+        #expect(LetterIndex.target(for: "E", available: have) == "M")
+        #expect(LetterIndex.all.first == "#")
+        #expect(LetterIndex.target(for: "Z", available: have) == "M")
+        #expect(LetterIndex.target(for: "#", available: ["B"]) == "B")
+        #expect(LetterIndex.target(for: "Z", available: ["B", "D"]) == "D")
+        #expect(LetterIndex.target(for: "A", available: []) == nil)
+    }
 }
